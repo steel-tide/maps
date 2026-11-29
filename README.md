@@ -122,6 +122,7 @@ editor writes it; nothing needs to be written by hand.
 
 ## Licence
 
-The tooling is MIT. Each map is published under CC-BY-4.0 and belongs to its
-author. By opening a pull request you confirm the map is yours to publish
-under that licence.
+The tooling is MIT. Each map, and its thumbnail, is published under CC-BY-4.0
+and belongs to its author; see [LICENSE](LICENSE). By opening a pull request
+you confirm the map is yours to publish under that licence. To have a map
+taken down, write to hi@steelti.de.
