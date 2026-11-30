@@ -1,7 +1,7 @@
 {
   "format": "steel-tide-map-index",
   "v": 1,
-  "generated": "2026-11-29T13:27:52.575Z",
+  "generated": "2026-11-30T15:02:30.263Z",
   "maps": [
     {
       "slug": "1v1v1v1",
@@ -144,7 +144,7 @@
       "deposits": 30,
       "decor": 0,
       "updated": "2026-10-21T10:15:28+08:00",
-      "downloads": 344,
+      "downloads": 354,
       "thumb": {
         "w": 64,
         "h": 57,
@@ -316,7 +316,7 @@
       "deposits": 16,
       "decor": 0,
       "updated": "2026-11-16T15:15:06Z",
-      "downloads": 51,
+      "downloads": 54,
       "thumb": {
         "w": 64,
         "h": 57,
@@ -434,7 +434,7 @@
       "deposits": 102,
       "decor": 4,
       "updated": "2026-10-20T23:06:27+08:00",
-      "downloads": 57,
+      "downloads": 59,
       "thumb": {
         "w": 64,
         "h": 64,
@@ -902,7 +902,7 @@
       "deposits": 48,
       "decor": 0,
       "updated": "2026-10-03T11:34:45+08:00",
-      "downloads": 49,
+      "downloads": 50,
       "thumb": {
         "w": 64,
         "h": 64,
@@ -1162,7 +1162,7 @@
       "deposits": 243,
       "decor": 35,
       "updated": "2026-10-13T09:07:48+08:00",
-      "downloads": 119,
+      "downloads": 124,
       "thumb": {
         "w": 64,
         "h": 57,
@@ -2201,12 +2201,12 @@
       "spawns": 8,
       "deposits": 103,
       "decor": 18,
-      "updated": "2026-10-21T09:59:44+08:00",
-      "downloads": 207,
+      "updated": "2026-11-30T15:01:53Z",
+      "downloads": 212,
       "thumb": {
         "w": 64,
         "h": 35,
-        "terrain": "ggACCQIAEQkDAAMJAQ8ICQIADwkBDgIJAgACCQQAAwkCAAIJAQ4DCQEOAQkBDgQJAQ4BCQQADAkEAAEJAQ4GCQEOAwkBDgIJAgADCQQABAkCAAMJAQ4ECQQOAQkFAAsJBgABCQQOBAkBDgMJAgAECQQABQkBAAISCQYBCQESBQABEgoJARIFAAESCgYCEgYJBAAFCQISAgACCQEOAQkBBQMJCQAICQkAAQkBDAEJAQ4BCQIOAQkCAAISBQkEAAENAgkBDwMJAgAICQoAAg4CCQEOCwAICQIAAwkBDQIJAQ8EAAEJAQ0CCQEPAwkCAAUJHgAFCQIAAwkBDQIJAQ8BCQQABQkBDwIJAwADCSAAAwkDAAgJBAAFCQEPAgkDAAEJIwACCQMAAgkBDQUJBAAFCQEPAgkHAAMECQkFAAoJAwQHAAIJAQ0FCQQAAQkBDgMJAQ8DCQYAAQQbCQIEBgADCQENAwkBDgEJBAAFCQEPAwkEAAkJEAQICQUAAwkBDQUJBAACCQENAgkBDwMJAwAGCQIEAg0QAAEPAQkCBAUJBAAGCQEPAgkEAAYJAQ8CCQMAAgQECQEEAQ0UAAIEBAkCBAIAAwkBDQYJBAAJCQQAAgQECQENFAABDwQJAgQEAAkJBAAJCQYAAgkCBBUAAQ8CBAIJBgAJCQQACQkEAAIEBAkBDRQAAQ8ECQIEBAABCQENBwkEAAEJAQ0ECQEPAgkDAAIEBAkCBBMAAQ8CBAQJAgQCAAMJAQ0GCQQAAgkBDQIJAQ8DCQMABgkCBAINEAACDwIEBQkEAAYJAQ8CCQQAAQwECQEPAwkFAAgJEAQICQUAAwkBDQQJAQwEAAEJAQwHCQYAAgQaCQIEBgAHCQEMAQkEAAUJAQ8CCQcAAwQJCQYACQkDBAcAAgkBDQUJBAAFCQEPAgkDAAIJIgACCQMAAgkBDQUJBAAICQIABAkgAAMJAwAICQQAAQkBDQIJAQ8DCQEABwkcAAYJAgADCQENAgkBDwEJBAABDQIJAQ8DCQIACAkKAAEMAwkCDAoACAkCAAMJAQ0CCQEPBAACCQEPAgkDEgYJAQUCCQIABhIJCQEABhICAAIJAQwGCQMSBQkEAAUJAQABEgkGAgkHAAoJBgADCQgGAhIBAAUJBAAECQIAAgkDDAMJAQwBCQIMAQkFAAsJBQACCQIMAQkBDAMJAwwCCQIABAkEAAMJAgACCQEMAwkBDAEJAQwECQEMAQkEAAwJAwACCQEMBAkBDAEJAQwDCQEMAgkCAAMJBAABCQIAEwkBAAQJAQ8ECQENAwkCABIJAgACCYIA",
+        "terrain": "ggACCQIAEQkDAAMJAQ8ICQIADwkBDgIJAgACCQQAAwkCAAIJAQ4DCQEOAQkBDgQJAQ4BCQQADAkEAAEJAQ4GCQEOAwkBDgIJAgADCQQABAkCAAMJAQ4ECQQOAQkFAAsJBgABCQQOBAkBDgMJAgAECQQABQkBAAISCQYBCQESBQABEgoJARIFAAESCgYCEgYJBAAFCQISAgACCQEOAQkBBQMJCQAICQkAAQkBDAEJAQ4BCQIOAQkCAAISBQkEAAENAgkBDwMJAgAICQoAAg4CCQEOCwAICQIAAwkBDQIJAQ8EAAEJAQ0CCQEPAwkCAAUJHgAFCQIAAwkBDQIJAQ8BCQQABQkBDwIJAwADCSAAAwkDAAgJBAAFCQEPAgkDAAEJIwACCQMAAgkBDQUJBAAFCQEPAgkHAAMECQkFAAoJAwQHAAIJAQ0FCQQAAQkBDgMJAQ8DCQYAAQQbCQIEBgADCQENAwkBDgEJBAAFCQEPAwkEAAkJEAQICQUAAwkBDQUJBAACCQENAgkBDwMJAwAGCQIEAg0QAAEPAQkCBAUJBAAGCQEPAgkEAAYJAQ8CCQMAAgQECQEEAQ0UAAIEBAkCBAIAAwkBDQYJBAAJCQQAAgQECRUABQkCBAQACQkEAAkJBgACCQIEFQABDwIEAgkGAAkJBAAJCQQAAgQFCRQABQkCBAQAAQkBDQcJBAABCQENBAkBDwIJAwACBAQJAgQTAAEPAgQECQIEAgADCQENBgkEAAIJAQ0CCQEPAwkDAAYJAgQCDRAAAg8CBAUJBAAGCQEPAgkEAAEMBAkBDwMJBQAICRAECAkFAAMJAQ0ECQEMBAABCQEMBwkGAAIEGgkCBAYABwkBDAEJBAAFCQEPAgkHAAMECQkGAAkJAwQHAAIJAQ0FCQQABQkBDwIJAwACCSIAAgkDAAIJAQ0FCQQACAkCAAQJIAADCQMACAkEAAEJAQ0CCQEPAwkBAAcJHAAGCQIAAwkBDQIJAQ8BCQQAAQ0CCQEPAwkCAAgJCgABDAMJAgwKAAgJAgADCQENAgkBDwQAAgkBDwIJAxIGCQEFAgkCAAYSCQkBAAYSAgACCQEMBgkDEgUJBAAFCQEAARIJBgIJBwAKCQYAAwkIBgISAQAFCQQABAkCAAIJAwwDCQEMAQkCDAEJBQALCQUAAgkCDAEJAQwDCQMMAgkCAAQJBAADCQIAAgkBDAMJAQwBCQEMBAkBDAEJBAAMCQMAAgkBDAQJAQwBCQEMAwkBDAIJAgADCQQAAQkCABMJAQAECQEPBAkBDQMJAgASCQIAAgmCAA==",
         "spawns": [
           {
             "x": 48,
@@ -2682,7 +2682,7 @@
       "deposits": 48,
       "decor": 22,
       "updated": "2026-10-08T12:37:31+08:00",
-      "downloads": 89,
+      "downloads": 92,
       "thumb": {
         "w": 64,
         "h": 54,
@@ -2926,7 +2926,7 @@
       "deposits": 46,
       "decor": 0,
       "updated": "2026-11-07T10:30:18+08:00",
-      "downloads": 43,
+      "downloads": 49,
       "thumb": {
         "w": 64,
         "h": 46,
@@ -3178,7 +3178,7 @@
       "deposits": 31,
       "decor": 16,
       "updated": "2026-11-07T10:30:34+08:00",
-      "downloads": 56,
+      "downloads": 61,
       "thumb": {
         "w": 64,
         "h": 53,
@@ -3354,7 +3354,7 @@
       "deposits": 12,
       "decor": 0,
       "updated": "2026-10-03T11:34:45+08:00",
-      "downloads": 100,
+      "downloads": 104,
       "thumb": {
         "w": 64,
         "h": 64,
@@ -3470,7 +3470,7 @@
       "deposits": 265,
       "decor": 318,
       "updated": "2026-10-03T11:34:45+08:00",
-      "downloads": 2911,
+      "downloads": 2989,
       "thumb": {
         "w": 56,
         "h": 64,
@@ -4598,7 +4598,7 @@
       "deposits": 73,
       "decor": 0,
       "updated": "2026-11-07T10:31:00+08:00",
-      "downloads": 204,
+      "downloads": 210,
       "thumb": {
         "w": 64,
         "h": 34,
@@ -4958,7 +4958,7 @@
       "deposits": 76,
       "decor": 0,
       "updated": "2026-11-07T10:28:47+08:00",
-      "downloads": 55,
+      "downloads": 60,
       "thumb": {
         "w": 48,
         "h": 64,
@@ -5330,7 +5330,7 @@
       "deposits": 46,
       "decor": 0,
       "updated": "2026-10-03T11:34:45+08:00",
-      "downloads": 270,
+      "downloads": 281,
       "thumb": {
         "w": 64,
         "h": 64,
@@ -5582,7 +5582,7 @@
       "deposits": 56,
       "decor": 1,
       "updated": "2026-10-08T12:37:36+08:00",
-      "downloads": 59,
+      "downloads": 62,
       "thumb": {
         "w": 64,
         "h": 53,
@@ -5857,12 +5857,12 @@
       "spawns": 8,
       "deposits": 83,
       "decor": 0,
-      "updated": "2026-10-27T19:47:51-07:00",
-      "downloads": 261,
+      "updated": "2026-11-30T15:01:53Z",
+      "downloads": 271,
       "thumb": {
         "w": 64,
         "h": 53,
-        "terrain": "kAAEARgABAETAAEBDAIFAQcCBwAIAgUBDAIBAQYAAQIMAwUBCAMFAAUDAREDAwUBDAMBAQYAAQIGAwEGBQMEAQMDAQIGAwQACQMFAQUDAQYGAwEBBgABAgEDAQYCAgcDBQEDAwECBgMDAAsDBQEEAwECAgMBAgEDAQYBAwEBBgABAgQDAgIDAwEHBAMBAQMDAQIFAwERAQMBAgIAAgMBEQQDAgICAwIBBQMBAgEDAwIEAwEBBgABAgEEBQMCAgQDAQIBAwERAQMCAgQDAQIEAwIAAwMBAgUDAQIBAwIRAQMBAgQDAgIEAwIEAQEGAAECAgQFAwECAwMBAQQRAQIBEQUDAgICAwIAAQMCAgcDAQIEEQoDAgQBAQYAAQIDBAcDAwEBEQIBBAMCBQMDBgYDAwEFBQMBAQIRAgEIAwMEAQEGAAECAwQHAwcBAQMBBQEDBQUBAwQGAQMFBQEDAQUBAwYBCAMDBAEBBgABAgMECAMFAQEDAQUHAwIGAhEBBgoDBQEHAwQEAQEGAAECAwQEAwECAQYBAwUBCgMCBgEDAgYLAwQBAQMBBgECBQMDBAEBBgABAgMEBwMFAQMDAxEEAwECBAMBAgQDAhEEAwUBAgMBAgQDAwQBAQYAAQICBAQDAQICAwUBBwMBAgUDAgUCAwECAQMBAgcDBQEBAgIDAQIEAwIEAQEGAAECBQMBAgMDBQEIAwECBAMCBQMDAQIJAwUBAwMBAgUDAQEGAAECBAMBAgQDBQENAwIFBAMBAggDBAEFAwECBAMBAQYAAQIBBgMDAgYDAwUBAQMCBgMDAQYOAwEGAwMBBgEDBQEEAwEGAwMCBgEBBgABAgoDBAEKAwICAQYBAwEGAgIKAwUBCQMBAgEBBgABAgoDBQEGAwICCgMCAgYDBQEKAwEBBgABAgEGCQMFAQUDAQYEAwEBBAMBAQQDAQYFAwQBBQMBBgQDAQYHAAECAQYDAwIGAwMGAQIGAwMBBgMDAQIBAQEABAIEAwEGAwMBBgcBAwMBBgMDAgYBAQYACAECAwkBBgMBAQEAAQECAAEBAQABAgYDCAEDAwgBBQAXAQIDAQEIAAECAgMWAQUAGgEIABkBBQAZAQoAGAEFABoBCAAZAQUAFgEDAwECAQEGAAEBAQIDAxUBBgADAQIDAgEDAwYBAQMBAQcDAQICAQIAAgEBAgcDBwEEAwIBAgMDAQYAAQIBBgMDAgYDAwYBAgYDAwEGBAMGAgQDAQYDAwEGBwEDAwEGAwMCBgcAAQIKAwUBCgMBAQQDAQEKAwQBCgMBAgcAAQIKAwQBBwMCAgEDAQIFAwICAQMBAgcDBQEKAwEBBgABAgEGCQMEAQYDAQYOAwEGBQMFAQQDAQYEAwEGAQEGAAECAQYDAwEGBAMFAQYDAQYGAwEFBwMBBgMDAQYCAwQBBAMBBgECAwMBBgEBBgABAgkDBQEIAwECBAMCBQQDAQIIAwUBAwMBAgUDAQEGAAECBQMBAgMDBQEIAwICAwMCBQMDAgIIAwQBAQICAwECBQMBAgEBBgABAgIEBAMBAgIDAQIEAQUDAREEAwECAgMBBQMDAQICAwECAQMBEQQDBQECAwICAwMDBAEBBgABAgMEBAMBAgIDBQEEAwIRBAMBAgQDAQIEAwIRBAMFAQEGAQMBAgQDAwQBAQYAAQIDBAcDBQEKAwUGCgMFAQcDBAQBAQYAAQIDBAgDBgEBBQMDBAUCBgIRAQYBAwMFBQMGAQcDBAQBAQYAAQIDBAcDBwEDAwMFAgMFBgIDBAUDAwYBCAMDBAEBBgABAgIECAMDAQMRAQMBEQYDAQIBBgEDAQIBAwEGAQIJAwMRAwEHAwMEAQEGAAECAgQFAwECBAMEEQECBgMBAgMDAgACAwECBwMBAgQRBAMBAgUDAgQBAQYAAQIGAwICAwMCAgEDAQECAwYCAwMBAgIAAwMHAgEDAQEBEQEDAQIFAwECBQMBAgEBBgABAgMDAwIDAwEHAwMBEQEBAwMBAgUDAREBAwMACwMCAQMDAgcDAwICBAMBAQYAAQIBAwEGBAMBBgQDBQEDAwECBgMEAAoDBAEFAwEGBAMBBgEDAQEGAAECDAMFAQMDAREEAwUABQMBEQMDBQEMAwEBBgABAgwDBQEIAwYABAMBAgMDBQELAwECAQEGABcBCwAXAcQA",
+        "terrain": "kAAEARgABAETAAEBDAIFAQcCBwAIAgUBDAIBAQYAAQIMAwUBCAMFAAUDAQYDAwUBDAMBAQYAAQIGAwEGBQMEAQMDAQIGAwQACQMFAQUDAQYGAwEBBgABAgEDAQYCAgcDBQEDAwECBgMDAAsDBQEEAwECAgMBAgEDAQYBAwEBBgABAgQDAgIDAwEGBAMBAQMDAQIFAwEGAQMBAgIAAgMBBgQDAgICAwIBBQMBAgEDAwIEAwEBBgABAgEEBQMCAgQDAQIBAwERAQMCAgQDAQIEAwIAAwMBAgUDAQIBAwIRAQMBAgQDAgIEAwIEAQEGAAECAgQFAwECAwMBAQQRAQIBBgUDAgICAwIAAQMCAgcDAQIEEQoDAgQBAQYAAQIDBAcDAwEBEQIBBAMCBQMDBgYDAwEFBQMBAQIRAgEIAwMEAQEGAAECAwQHAwcBAQMBBQEDBQUBAwQGAQMFBQEDAQUBAwYBCAMDBAEBBgABAgMECAMFAQEDAQUHAwUGCgMFAQcDBAQBAQYAAQIDBAQDAQIBBgEDBQEKAwIGAQMCBgsDBAEBAwEGAQIFAwMEAQEGAAECAwQHAwUBBAMBAgERBAMBAgQDAQIEAwERAQIEAwUBAgMBAgQDAwQBAQYAAQICBAQDAQICAwUBBwMBAgUDAgUCAwECAQMBAgcDBQEBAgIDAQIEAwIEAQEGAAECBQMBAgMDBQEIAwECBAMCBQMDAQIJAwUBAwMBAgUDAQEGAAECBAMBAgQDBQENAwIFBAMBAggDBAEFAwECBAMBAQYAAQIBBgMDAgYDAwUBAQMCBgMDAQYOAwEGAwMBBgEDBQEEAwEGAwMCBgEBBgABAgoDBAEKAwICAQYBAwEGAgIKAwUBCQMBAgEBBgABAgoDBQEGAwICCgMCAgYDBQEKAwEBBgABAgEGCQMFAQUDAQYEAwEBBAMBAQQDAQYFAwQBBQMBBgQDAQYHAAECAQYDAwIGAwMGAQIGAwMBBgMDAQIBAQEABAIEAwEGAwMBBgcBAwMBBgMDAgYBAQYACAECAwkBBgMBAQEAAQECAAEBAQABAgYDCAEDAwgBBQAXAQIDAQEIAAECAgMWAQUAGgEIABkBBQAZAQoAGAEFABoBCAAZAQUAFgEDAwECAQEGAAEBAQIDAxUBBgADAQIDAgEDAwYBAQMBAQcDAQICAQIAAgEBAgcDBwEEAwIBAgMDAQYAAQIBBgMDAgYDAwYBAgYDAwEGBAMGAgQDAQYDAwEGBwEDAwEGAwMCBgcAAQIKAwUBCgMBAQQDAQEKAwQBCgMBAgcAAQIKAwQBBwMCAgEDAQIFAwICAQMBAgcDBQEKAwEBBgABAgEGCQMEAQYDAQYOAwEGBQMFAQQDAQYEAwEGAQEGAAECAQYDAwEGBAMFAQYDAQYGAwEFBwMBBgMDAQYCAwQBBAMBBgECAwMBBgEBBgABAgkDBQEIAwECBAMCBQQDAQIIAwUBAwMBAgUDAQEGAAECBQMBAgMDBQEIAwICAwMCBQMDAgIIAwQBAQICAwECBQMBAgEBBgABAgIEBAMBAgIDAQIEAQUDAQIEAwECAgMBBQMDAQICAwECAQMBAgQDBQECAwICAwMDBAEBBgABAgMEBAMBAgIDBQEEAwECAREEAwECBAMBAgQDAREBAgQDBQEBBgEDAQIEAwMEAQEGAAECAwQHAwUBCgMFBgoDBQEHAwQEAQEGAAECAwQIAwYBAQUDAwQFBQYBAwMFBQMGAQcDBAQBAQYAAQIDBAcDBwEDAwMFAgMFBgIDBAUDAwYBCAMDBAEBBgABAgIECAMDAQMRAQMBBgYDAQIBBgEDAQIBAwEGAQIJAwMRAwEHAwMEAQEGAAECAgQFAwECBAMEEQECBgMBAgMDAgACAwECBwMBAgQRBAMBAgUDAgQBAQYAAQIGAwICAwMCAgEDAQECAwYCAwMBAgIAAwMHAgEDAQEBEQEDAQIFAwECBQMBAgEBBgABAgMDAwIDAwEGAwMBEQEBAwMBAgUDAQYBAwMACwMCAQMDAgYDAwICBAMBAQYAAQIBAwEGBAMBBgQDBQEDAwECBgMEAAoDBAEFAwEGBAMBBgEDAQEGAAECDAMFAQMDAQYEAwUABQMBBgMDBQEMAwEBBgABAgwDBQEIAwYABAMBAgMDBQELAwECAQEGABcBCwAXAcQA",
         "spawns": [
           {
             "x": 6,
@@ -6258,7 +6258,7 @@
       "deposits": 52,
       "decor": 0,
       "updated": "2026-10-21T10:04:30+08:00",
-      "downloads": 445,
+      "downloads": 454,
       "thumb": {
         "w": 64,
         "h": 54,
@@ -6534,7 +6534,7 @@
       "deposits": 52,
       "decor": 0,
       "updated": "2026-10-03T11:34:45+08:00",
-      "downloads": 76,
+      "downloads": 78,
       "thumb": {
         "w": 64,
         "h": 64,
@@ -6808,9 +6808,9 @@
       "h": 280,
       "spawns": 8,
       "deposits": 129,
-      "decor": 34,
-      "updated": "2026-10-27T19:47:51-07:00",
-      "downloads": 524,
+      "decor": 33,
+      "updated": "2026-11-30T15:01:53Z",
+      "downloads": 537,
       "thumb": {
         "w": 64,
         "h": 40,
@@ -7394,7 +7394,7 @@
       "deposits": 48,
       "decor": 1,
       "updated": "2026-10-08T12:37:34+08:00",
-      "downloads": 208,
+      "downloads": 215,
       "thumb": {
         "w": 64,
         "h": 57,
@@ -7646,7 +7646,7 @@
       "deposits": 70,
       "decor": 0,
       "updated": "2026-10-27T19:47:51-07:00",
-      "downloads": 221,
+      "downloads": 232,
       "thumb": {
         "w": 64,
         "h": 36,
@@ -7994,7 +7994,7 @@
       "deposits": 301,
       "decor": 271,
       "updated": "2026-10-03T11:34:45+08:00",
-      "downloads": 1552,
+      "downloads": 1582,
       "thumb": {
         "w": 63,
         "h": 64,
@@ -9262,7 +9262,7 @@
       "deposits": 119,
       "decor": 112,
       "updated": "2026-11-21T14:19:19Z",
-      "downloads": 60,
+      "downloads": 76,
       "thumb": {
         "w": 47,
         "h": 64,
@@ -9806,7 +9806,7 @@
       "deposits": 78,
       "decor": 0,
       "updated": "2026-10-08T12:37:44+08:00",
-      "downloads": 114,
+      "downloads": 117,
       "thumb": {
         "w": 64,
         "h": 64,
@@ -10178,7 +10178,7 @@
       "deposits": 20,
       "decor": 0,
       "updated": "2026-10-27T19:47:51-07:00",
-      "downloads": 44,
+      "downloads": 46,
       "thumb": {
         "w": 64,
         "h": 57,
@@ -10310,7 +10310,7 @@
       "deposits": 26,
       "decor": 0,
       "updated": "2026-10-21T10:04:30+08:00",
-      "downloads": 92,
+      "downloads": 96,
       "thumb": {
         "w": 64,
         "h": 59,
@@ -10466,7 +10466,7 @@
       "deposits": 108,
       "decor": 0,
       "updated": "2026-10-08T12:37:21+08:00",
-      "downloads": 280,
+      "downloads": 298,
       "thumb": {
         "w": 64,
         "h": 27,
@@ -10966,7 +10966,7 @@
       "deposits": 35,
       "decor": 0,
       "updated": "2026-10-27T19:47:51-07:00",
-      "downloads": 684,
+      "downloads": 709,
       "thumb": {
         "w": 64,
         "h": 36,
@@ -11174,7 +11174,7 @@
       "deposits": 67,
       "decor": 7,
       "updated": "2026-10-08T12:37:22+08:00",
-      "downloads": 109,
+      "downloads": 113,
       "thumb": {
         "w": 64,
         "h": 36,
@@ -11510,7 +11510,7 @@
       "deposits": 28,
       "decor": 13,
       "updated": "2026-10-27T19:47:51-07:00",
-      "downloads": 640,
+      "downloads": 654,
       "thumb": {
         "w": 64,
         "h": 53,
@@ -11666,7 +11666,7 @@
       "deposits": 23,
       "decor": 0,
       "updated": "2026-10-08T12:37:28+08:00",
-      "downloads": 55,
+      "downloads": 59,
       "thumb": {
         "w": 64,
         "h": 59,
@@ -11810,7 +11810,7 @@
       "deposits": 58,
       "decor": 0,
       "updated": "2026-11-07T10:29:38+08:00",
-      "downloads": 21,
+      "downloads": 23,
       "thumb": {
         "w": 64,
         "h": 42,
@@ -12098,7 +12098,7 @@
       "deposits": 123,
       "decor": 66,
       "updated": "2026-10-27T23:59:22-07:00",
-      "downloads": 88,
+      "downloads": 91,
       "thumb": {
         "w": 64,
         "h": 25,
@@ -12658,7 +12658,7 @@
       "deposits": 24,
       "decor": 6,
       "updated": "2026-11-07T10:30:01+08:00",
-      "downloads": 41,
+      "downloads": 42,
       "thumb": {
         "w": 64,
         "h": 59,
@@ -12806,7 +12806,7 @@
       "deposits": 134,
       "decor": 65,
       "updated": "2026-10-13T08:54:22+08:00",
-      "downloads": 447,
+      "downloads": 469,
       "thumb": {
         "w": 58,
         "h": 64,
@@ -13410,7 +13410,7 @@
       "deposits": 29,
       "decor": 7,
       "updated": "2026-10-27T19:47:51-07:00",
-      "downloads": 123,
+      "downloads": 129,
       "thumb": {
         "w": 64,
         "h": 57,
@@ -13578,7 +13578,7 @@
       "deposits": 26,
       "decor": 0,
       "updated": "2026-10-27T19:47:51-07:00",
-      "downloads": 55,
+      "downloads": 61,
       "thumb": {
         "w": 64,
         "h": 64,
@@ -13748,9 +13748,9 @@
       "h": 512,
       "spawns": 8,
       "deposits": 324,
-      "decor": 24,
-      "updated": "2026-10-27T19:47:51-07:00",
-      "downloads": 384,
+      "decor": 16,
+      "updated": "2026-11-30T15:01:53Z",
+      "downloads": 400,
       "thumb": {
         "w": 64,
         "h": 64,
@@ -15112,8 +15112,8 @@
       "h": 64,
       "spawns": 2,
       "deposits": 16,
-      "decor": 10,
-      "updated": "2026-11-07T10:30:09+08:00",
+      "decor": 6,
+      "updated": "2026-11-30T15:01:53Z",
       "downloads": 34,
       "thumb": {
         "w": 64,
@@ -15222,7 +15222,7 @@
       "deposits": 30,
       "decor": 0,
       "updated": "2026-10-27T19:52:38-07:00",
-      "downloads": 56,
+      "downloads": 58,
       "thumb": {
         "w": 64,
         "h": 57,
@@ -15393,12 +15393,12 @@
       "spawns": 8,
       "deposits": 58,
       "decor": 0,
-      "updated": "2026-11-07T10:30:42+08:00",
-      "downloads": 73,
+      "updated": "2026-11-30T15:01:53Z",
+      "downloads": 81,
       "thumb": {
         "w": 64,
         "h": 54,
-        "terrain": "vAMCCggDAgo0AwIKCAMCCv8D/wOoAwEF6AMBAgEFAwIBBQMCAQUGAgEFAgIBBQMCAQUBAicDGQInAxkCJwMZAicDGQInAxkCJwMBAgEFAwIBDRMCJwMHAgEMEQInAxkCJwMHAgEOCQIBDgcCCQMDCggDAgoRAxkCJwMBAgEFFQIBBQECJwMZAicDGQInAxkCJwMZAicDAQIBBQMCAQUDAgEFBgIBBQICAQUDAgEFAQL+AwEF/wP/A9ADAgoGAwIK+QM=",
+        "terrain": "uwMEAgYDBAIyAwQCBgMEAv8D/wOnAwEF6AMBAgEFAwIBBQMCAQUGAgEFAgIBBQMCAQUBAicDGQInAxkCJwMZAicDGQInAxkCJwMBAgEFAwIBDRMCJwMHAgEMEQInAxkCCQMDAggDAgIRAwcCAQ4JAgEOBwIIAwQCBwMEAhADGQInAwECAQUVAgEFAQInAxkCJwMZAicDGQInAxkCJwMBAgEFAwIBBQMCAQUGAgEFAgIBBQMCAQUBAv4DAQX/A/8D0AMDAgQDBAI1AwICBgMCArkD",
         "spawns": [
           {
             "x": 4,
@@ -15694,7 +15694,7 @@
       "deposits": 58,
       "decor": 8,
       "updated": "2026-11-07T10:30:26+08:00",
-      "downloads": 42,
+      "downloads": 44,
       "thumb": {
         "w": 64,
         "h": 54,
@@ -15970,7 +15970,7 @@
       "deposits": 280,
       "decor": 0,
       "updated": "2026-10-08T12:37:40+08:00",
-      "downloads": 210,
+      "downloads": 216,
       "thumb": {
         "w": 64,
         "h": 45,
@@ -17158,7 +17158,7 @@
       "deposits": 52,
       "decor": 0,
       "updated": "2026-10-27T19:47:51-07:00",
-      "downloads": 759,
+      "downloads": 777,
       "thumb": {
         "w": 64,
         "h": 53,
@@ -17418,7 +17418,7 @@
       "deposits": 52,
       "decor": 0,
       "updated": "2026-10-27T19:47:51-07:00",
-      "downloads": 92,
+      "downloads": 93,
       "thumb": {
         "w": 64,
         "h": 53,
@@ -17678,7 +17678,7 @@
       "deposits": 91,
       "decor": 0,
       "updated": "2026-10-08T12:37:24+08:00",
-      "downloads": 304,
+      "downloads": 315,
       "thumb": {
         "w": 64,
         "h": 25,
@@ -18110,7 +18110,7 @@
       "deposits": 52,
       "decor": 10,
       "updated": "2026-11-07T10:29:52+08:00",
-      "downloads": 34,
+      "downloads": 39,
       "thumb": {
         "w": 64,
         "h": 54,
@@ -18370,7 +18370,7 @@
       "deposits": 42,
       "decor": 0,
       "updated": "2026-11-07T10:29:24+08:00",
-      "downloads": 24,
+      "downloads": 26,
       "thumb": {
         "w": 64,
         "h": 53,
@@ -18598,7 +18598,7 @@
       "deposits": 271,
       "decor": 0,
       "updated": "2026-10-27T19:47:51-07:00",
-      "downloads": 325,
+      "downloads": 341,
       "thumb": {
         "w": 64,
         "h": 53,
@@ -19750,7 +19750,7 @@
       "deposits": 13,
       "decor": 0,
       "updated": "2026-10-27T19:47:51-07:00",
-      "downloads": 68,
+      "downloads": 72,
       "thumb": {
         "w": 64,
         "h": 64,
@@ -19836,7 +19836,7 @@
       "deposits": 14,
       "decor": 0,
       "updated": "2026-10-27T19:47:51-07:00",
-      "downloads": 45,
+      "downloads": 46,
       "thumb": {
         "w": 64,
         "h": 57,
@@ -19936,7 +19936,7 @@
       "deposits": 126,
       "decor": 0,
       "updated": "2026-10-03T11:34:45+08:00",
-      "downloads": 295,
+      "downloads": 306,
       "thumb": {
         "w": 64,
         "h": 30,
@@ -20508,7 +20508,7 @@
       "deposits": 24,
       "decor": 10,
       "updated": "2026-10-21T10:04:30+08:00",
-      "downloads": 201,
+      "downloads": 206,
       "thumb": {
         "w": 64,
         "h": 57,
@@ -20656,7 +20656,7 @@
       "deposits": 240,
       "decor": 0,
       "updated": "2026-10-21T09:59:44+08:00",
-      "downloads": 145,
+      "downloads": 150,
       "thumb": {
         "w": 50,
         "h": 30,
@@ -21684,7 +21684,7 @@
       "deposits": 32,
       "decor": 0,
       "updated": "2026-10-21T10:15:28+08:00",
-      "downloads": 696,
+      "downloads": 707,
       "thumb": {
         "w": 64,
         "h": 57,
@@ -21864,7 +21864,7 @@
       "deposits": 42,
       "decor": 0,
       "updated": "2026-10-21T10:15:28+08:00",
-      "downloads": 55,
+      "downloads": 59,
       "thumb": {
         "w": 64,
         "h": 57,
@@ -22092,7 +22092,7 @@
       "deposits": 46,
       "decor": 0,
       "updated": "2026-10-21T10:15:28+08:00",
-      "downloads": 238,
+      "downloads": 240,
       "thumb": {
         "w": 64,
         "h": 57,
@@ -22344,7 +22344,7 @@
       "deposits": 12,
       "decor": 0,
       "updated": "2026-10-03T11:34:45+08:00",
-      "downloads": 165,
+      "downloads": 171,
       "thumb": {
         "w": 64,
         "h": 64,
@@ -22460,7 +22460,7 @@
       "deposits": 22,
       "decor": 0,
       "updated": "2026-10-03T11:34:45+08:00",
-      "downloads": 201,
+      "downloads": 214,
       "thumb": {
         "w": 64,
         "h": 64,
@@ -22602,7 +22602,7 @@
       "deposits": 184,
       "decor": 8,
       "updated": "2026-10-20T23:08:10+08:00",
-      "downloads": 166,
+      "downloads": 176,
       "thumb": {
         "w": 64,
         "h": 64,
@@ -23406,7 +23406,7 @@
       "deposits": 22,
       "decor": 0,
       "updated": "2026-10-08T12:37:26+08:00",
-      "downloads": 59,
+      "downloads": 64,
       "thumb": {
         "w": 64,
         "h": 64,
@@ -23554,7 +23554,7 @@
       "deposits": 144,
       "decor": 8,
       "updated": "2026-11-07T10:29:45+08:00",
-      "downloads": 114,
+      "downloads": 117,
       "thumb": {
         "w": 64,
         "h": 57,
