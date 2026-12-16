@@ -1,7 +1,7 @@
 {
   "format": "steel-tide-map-index",
   "v": 1,
-  "generated": "2026-12-16T00:26:59.309Z",
+  "generated": "2026-12-16T05:36:51.445Z",
   "maps": [
     {
       "slug": "1v1v1v1",
@@ -144,7 +144,7 @@
       "deposits": 30,
       "decor": 0,
       "updated": "2026-10-21T10:15:28+08:00",
-      "downloads": 484,
+      "downloads": 485,
       "thumb": {
         "w": 64,
         "h": 57,
@@ -316,7 +316,7 @@
       "deposits": 16,
       "decor": 0,
       "updated": "2026-11-16T15:15:06Z",
-      "downloads": 78,
+      "downloads": 79,
       "thumb": {
         "w": 64,
         "h": 57,
@@ -434,7 +434,7 @@
       "deposits": 102,
       "decor": 4,
       "updated": "2026-10-20T23:06:27+08:00",
-      "downloads": 88,
+      "downloads": 89,
       "thumb": {
         "w": 64,
         "h": 64,
@@ -1162,7 +1162,7 @@
       "deposits": 243,
       "decor": 35,
       "updated": "2026-10-13T09:07:48+08:00",
-      "downloads": 172,
+      "downloads": 174,
       "thumb": {
         "w": 64,
         "h": 57,
@@ -2202,7 +2202,7 @@
       "deposits": 103,
       "decor": 18,
       "updated": "2026-11-30T15:01:53Z",
-      "downloads": 289,
+      "downloads": 291,
       "thumb": {
         "w": 64,
         "h": 35,
@@ -2926,7 +2926,7 @@
       "deposits": 46,
       "decor": 0,
       "updated": "2026-11-07T10:30:18+08:00",
-      "downloads": 73,
+      "downloads": 74,
       "thumb": {
         "w": 64,
         "h": 46,
@@ -3178,7 +3178,7 @@
       "deposits": 31,
       "decor": 16,
       "updated": "2026-11-07T10:30:34+08:00",
-      "downloads": 99,
+      "downloads": 100,
       "thumb": {
         "w": 64,
         "h": 53,
@@ -3354,7 +3354,7 @@
       "deposits": 12,
       "decor": 0,
       "updated": "2026-10-03T11:34:45+08:00",
-      "downloads": 123,
+      "downloads": 124,
       "thumb": {
         "w": 64,
         "h": 64,
@@ -3470,7 +3470,7 @@
       "deposits": 265,
       "decor": 318,
       "updated": "2026-10-03T11:34:45+08:00",
-      "downloads": 4288,
+      "downloads": 4301,
       "thumb": {
         "w": 56,
         "h": 64,
@@ -4598,7 +4598,7 @@
       "deposits": 73,
       "decor": 0,
       "updated": "2026-11-07T10:31:00+08:00",
-      "downloads": 289,
+      "downloads": 291,
       "thumb": {
         "w": 64,
         "h": 34,
@@ -4958,7 +4958,7 @@
       "deposits": 76,
       "decor": 0,
       "updated": "2026-11-07T10:28:47+08:00",
-      "downloads": 90,
+      "downloads": 91,
       "thumb": {
         "w": 48,
         "h": 64,
@@ -5330,7 +5330,7 @@
       "deposits": 46,
       "decor": 0,
       "updated": "2026-10-03T11:34:45+08:00",
-      "downloads": 403,
+      "downloads": 404,
       "thumb": {
         "w": 64,
         "h": 64,
@@ -6810,7 +6810,7 @@
       "deposits": 129,
       "decor": 33,
       "updated": "2026-11-30T15:01:53Z",
-      "downloads": 810,
+      "downloads": 815,
       "thumb": {
         "w": 64,
         "h": 40,
@@ -7394,7 +7394,7 @@
       "deposits": 48,
       "decor": 1,
       "updated": "2026-10-08T12:37:34+08:00",
-      "downloads": 289,
+      "downloads": 291,
       "thumb": {
         "w": 64,
         "h": 57,
@@ -7994,7 +7994,7 @@
       "deposits": 301,
       "decor": 271,
       "updated": "2026-10-03T11:34:45+08:00",
-      "downloads": 2243,
+      "downloads": 2248,
       "thumb": {
         "w": 63,
         "h": 64,
@@ -10466,7 +10466,7 @@
       "deposits": 108,
       "decor": 0,
       "updated": "2026-10-08T12:37:21+08:00",
-      "downloads": 452,
+      "downloads": 453,
       "thumb": {
         "w": 64,
         "h": 27,
@@ -10966,7 +10966,7 @@
       "deposits": 35,
       "decor": 0,
       "updated": "2026-10-27T19:47:51-07:00",
-      "downloads": 1070,
+      "downloads": 1078,
       "thumb": {
         "w": 64,
         "h": 36,
@@ -11510,7 +11510,7 @@
       "deposits": 28,
       "decor": 13,
       "updated": "2026-10-27T19:47:51-07:00",
-      "downloads": 969,
+      "downloads": 970,
       "thumb": {
         "w": 64,
         "h": 53,
@@ -11810,7 +11810,7 @@
       "deposits": 58,
       "decor": 0,
       "updated": "2026-11-07T10:29:38+08:00",
-      "downloads": 35,
+      "downloads": 36,
       "thumb": {
         "w": 64,
         "h": 42,
@@ -12098,7 +12098,7 @@
       "deposits": 123,
       "decor": 66,
       "updated": "2026-10-27T23:59:22-07:00",
-      "downloads": 143,
+      "downloads": 144,
       "thumb": {
         "w": 64,
         "h": 25,
@@ -12806,7 +12806,7 @@
       "deposits": 134,
       "decor": 65,
       "updated": "2026-10-13T08:54:22+08:00",
-      "downloads": 763,
+      "downloads": 766,
       "thumb": {
         "w": 58,
         "h": 64,
@@ -13750,7 +13750,7 @@
       "deposits": 324,
       "decor": 16,
       "updated": "2026-11-30T15:01:53Z",
-      "downloads": 579,
+      "downloads": 583,
       "thumb": {
         "w": 64,
         "h": 64,
@@ -15114,7 +15114,7 @@
       "deposits": 16,
       "decor": 6,
       "updated": "2026-11-30T15:01:53Z",
-      "downloads": 95,
+      "downloads": 96,
       "thumb": {
         "w": 64,
         "h": 64,
@@ -15222,7 +15222,7 @@
       "deposits": 30,
       "decor": 0,
       "updated": "2026-10-27T19:52:38-07:00",
-      "downloads": 86,
+      "downloads": 87,
       "thumb": {
         "w": 64,
         "h": 57,
@@ -15394,7 +15394,7 @@
       "deposits": 58,
       "decor": 0,
       "updated": "2026-11-30T15:01:53Z",
-      "downloads": 198,
+      "downloads": 200,
       "thumb": {
         "w": 64,
         "h": 54,
@@ -15694,7 +15694,7 @@
       "deposits": 58,
       "decor": 8,
       "updated": "2026-11-07T10:30:26+08:00",
-      "downloads": 81,
+      "downloads": 82,
       "thumb": {
         "w": 64,
         "h": 54,
@@ -15970,7 +15970,7 @@
       "deposits": 280,
       "decor": 0,
       "updated": "2026-10-08T12:37:40+08:00",
-      "downloads": 285,
+      "downloads": 286,
       "thumb": {
         "w": 64,
         "h": 45,
@@ -17158,7 +17158,7 @@
       "deposits": 52,
       "decor": 0,
       "updated": "2026-10-27T19:47:51-07:00",
-      "downloads": 1163,
+      "downloads": 1168,
       "thumb": {
         "w": 64,
         "h": 53,
@@ -17678,7 +17678,7 @@
       "deposits": 91,
       "decor": 0,
       "updated": "2026-10-08T12:37:24+08:00",
-      "downloads": 489,
+      "downloads": 490,
       "thumb": {
         "w": 64,
         "h": 25,
@@ -18370,7 +18370,7 @@
       "deposits": 42,
       "decor": 0,
       "updated": "2026-11-07T10:29:24+08:00",
-      "downloads": 54,
+      "downloads": 55,
       "thumb": {
         "w": 64,
         "h": 53,
@@ -18598,7 +18598,7 @@
       "deposits": 271,
       "decor": 0,
       "updated": "2026-10-27T19:47:51-07:00",
-      "downloads": 461,
+      "downloads": 462,
       "thumb": {
         "w": 64,
         "h": 53,
@@ -19750,7 +19750,7 @@
       "deposits": 13,
       "decor": 0,
       "updated": "2026-10-27T19:47:51-07:00",
-      "downloads": 91,
+      "downloads": 92,
       "thumb": {
         "w": 64,
         "h": 64,
@@ -19836,7 +19836,7 @@
       "deposits": 14,
       "decor": 0,
       "updated": "2026-10-27T19:47:51-07:00",
-      "downloads": 64,
+      "downloads": 65,
       "thumb": {
         "w": 64,
         "h": 57,
@@ -20656,7 +20656,7 @@
       "deposits": 240,
       "decor": 0,
       "updated": "2026-10-21T09:59:44+08:00",
-      "downloads": 233,
+      "downloads": 234,
       "thumb": {
         "w": 50,
         "h": 30,
@@ -21684,7 +21684,7 @@
       "deposits": 32,
       "decor": 0,
       "updated": "2026-10-21T10:15:28+08:00",
-      "downloads": 875,
+      "downloads": 878,
       "thumb": {
         "w": 64,
         "h": 57,
@@ -22344,7 +22344,7 @@
       "deposits": 12,
       "decor": 0,
       "updated": "2026-10-03T11:34:45+08:00",
-      "downloads": 221,
+      "downloads": 222,
       "thumb": {
         "w": 64,
         "h": 64,
@@ -22460,7 +22460,7 @@
       "deposits": 22,
       "decor": 0,
       "updated": "2026-10-03T11:34:45+08:00",
-      "downloads": 287,
+      "downloads": 288,
       "thumb": {
         "w": 64,
         "h": 64,
@@ -23406,7 +23406,7 @@
       "deposits": 22,
       "decor": 0,
       "updated": "2026-10-08T12:37:26+08:00",
-      "downloads": 81,
+      "downloads": 82,
       "thumb": {
         "w": 64,
         "h": 64,
@@ -23554,7 +23554,7 @@
       "deposits": 144,
       "decor": 8,
       "updated": "2026-11-07T10:29:45+08:00",
-      "downloads": 228,
+      "downloads": 230,
       "thumb": {
         "w": 64,
         "h": 57,
