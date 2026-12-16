@@ -12,10 +12,11 @@ multiplayer setup screens.
   name and a description, at least two spawn points, and *Export*. Under
   *Translations* you can give the name and description in the game's other
   languages too; a player sees the map in the language their game is in.
-- **Publish one:** the editor's **Publish** button copies the file and opens a
-  new-file page here with the name filled in; *Propose new file* opens the
-  pull request. Or fork, add `maps/<slug>.steel-tide-map`, run the check,
+- **Publish one:** sign in and press the editor's **Publish**; it opens the pull
+  request here. Or fork, add `maps/<slug>.steel-tide-map`, run the check,
   open a pull request yourself.
+- **Change or take down your own:** the game's *Editor → Published* lists the maps
+  sent from your account. An update or a take-down there is a commit to `main`.
 
 ## Adding a map
 
@@ -39,7 +40,8 @@ on `main` and the map is in the game.
 To update a map, replace the file. Its download count carries over.
 
 When renaming a published map, add its old and new slugs to
-`tools/map-renames.mjs`. The release sync renames the existing asset and
+`tools/map-renames.mjs`, and move its record the same day, or its author can no longer change it:
+`update public.maps set slug = '<new>' where slug = '<old>'` in the account service. The release sync renames the existing asset and
 transfers its stored count and hash to the new slug, preserving download
 history. The index builder also recognizes old slugs in cached counts.
 

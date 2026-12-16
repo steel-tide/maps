@@ -23,7 +23,9 @@ jobs:
 
   index:
     # the release and the index are rebuilt from what is on main, and the index committed back
-    if: github.event_name != 'pull_request'
+    # and whatever the check says: an author's update reaches main unread, and one that does not pass is
+    # left out of the index by the build, not everybody's map with it
+    if: ${{ !cancelled() && github.event_name != 'pull_request' }}
     needs: check
     runs-on: ubuntu-latest
     permissions:
@@ -83,3 +85,17 @@ jobs:
           rclone copy maps "$to/maps" --include '*.steel-tide-map' --checksum --transfers 16 --stats-one-line --header-upload "$json" --header-upload 'Cache-Control: public, max-age=60'
           rclone copy thumbs "$to/thumbs" --checksum --transfers 16 --stats-one-line --header-upload "$json" --header-upload 'Cache-Control: public, max-age=31536000, immutable'
           rclone copy . "$to" --include '/catalog.json' --include '/index.json' --checksum --stats-one-line --header-upload "$json" --header-upload 'Cache-Control: public, max-age=60'
+      - name: take what was taken down off the mirror
+        if: env.RCLONE_CONFIG_R2_ACCESS_KEY_ID != ''
+        # A map or two at a time is an author's doing. Many at once is a mistake on main, which
+        # must not empty the mirror as well: said, and left for somebody to look at.
+        run: |
+          to=r2:steel-tide-registry/maps/maps
+          rclone lsf "$to" --include '*.steel-tide-map' | sort > "$RUNNER_TEMP/there"
+          ls maps | sort > "$RUNNER_TEMP/here"
+          comm -23 "$RUNNER_TEMP/there" "$RUNNER_TEMP/here" > "$RUNNER_TEMP/gone"
+          n=$(wc -l < "$RUNNER_TEMP/gone")
+          if [ "$n" -eq 0 ]; then exit 0; fi
+          if [ "$n" -gt 10 ]; then echo "::warning::$n maps on the mirror are not on main, too many to delete unasked"; exit 0; fi
+          cat "$RUNNER_TEMP/gone"
+          rclone delete "$to" --files-from "$RUNNER_TEMP/gone"
