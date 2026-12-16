@@ -41,6 +41,8 @@ jobs:
       RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
       RCLONE_CONFIG_R2_ENDPOINT: https://${{ vars.CLOUDFLARE_ACCOUNT_ID }}.r2.cloudflarestorage.com
       RCLONE_CONFIG_R2_NO_CHECK_BUCKET: 'true'
+      # the runner's rclone looks each upload up by a version R2 does not have, and calls the upload failed
+      RCLONE_CONFIG_R2_NO_HEAD: 'true'
     steps:
       - uses: actions/checkout@v4
         with:
