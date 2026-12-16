@@ -19,6 +19,7 @@ jobs:
           node-version: 22
       - run: node tools/check.mjs
       - run: node tools/map-renames.test.mjs
+      - run: node tools/add-installs.test.mjs
 
   index:
     # the release and the index are rebuilt from what is on main, and the index committed back
@@ -27,17 +28,33 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    # one at a time: an author's update is a commit of its own, and two may come close together
+    concurrency:
+      group: registry-index
+      cancel-in-progress: false
     env:
       GH_TOKEN: ${{ github.token }}
+      # the bucket registry.steelti.de serves; its key can write that bucket alone
+      RCLONE_CONFIG_R2_TYPE: s3
+      RCLONE_CONFIG_R2_PROVIDER: Cloudflare
+      RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      RCLONE_CONFIG_R2_ENDPOINT: https://${{ vars.CLOUDFLARE_ACCOUNT_ID }}.r2.cloudflarestorage.com
+      RCLONE_CONFIG_R2_NO_CHECK_BUCKET: 'true'
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          # what is on main now, not when this run was queued
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: sync the release the maps are counted on
         run: node tools/sync-release.mjs --out .counts.json
+      - name: add the installs the account service counted
+        # out of reach, the catalogue keeps the counts it has
+        run: node tools/add-installs.mjs --counts .counts.json || rm -f .counts.json
       - run: node tools/build-index.mjs --counts .counts.json
       - name: put the catalogue and the index on the release too
         run: gh release upload registry index.json catalog.json --clobber
@@ -51,4 +68,16 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "index: rebuild catalogue and thumbnails [skip ci]"
-          git push
+          git push || { git pull --rebase && git push; }
+      - name: copy what the game reads onto the mirror
+        if: env.RCLONE_CONFIG_R2_ACCESS_KEY_ID != ''
+        # copy, never sync: a thumbnail an older catalogue names stays served.
+        # The catalogue goes last, when everything it names is there.
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq rclone
+          json='Content-Type: application/json; charset=utf-8'
+          to=r2:steel-tide-registry/maps
+          rclone copy maps "$to/maps" --include '*.steel-tide-map' --checksum --transfers 16 --stats-one-line --header-upload "$json" --header-upload 'Cache-Control: public, max-age=60'
+          rclone copy thumbs "$to/thumbs" --checksum --transfers 16 --stats-one-line --header-upload "$json" --header-upload 'Cache-Control: public, max-age=31536000, immutable'
+          rclone copy . "$to" --include '/catalog.json' --include '/index.json' --checksum --stats-one-line --header-upload "$json" --header-upload 'Cache-Control: public, max-age=60'
