@@ -13,9 +13,9 @@ written by hand except this text.
   map with the same name.
 - `node tools/build-index.mjs` rebuilds `catalog.json` (what the game
   lists), `thumbs/<slug>/<hash>.json` (each map's thumbnail, fetched per
-  card) and `index.json` (everything in one file, for released games). CI
-  does this on every push to `main` (and nightly, for the download counts);
-  do not commit any of them you built unless asked to.
+  card) and `index.json` (everything in one file, for released games). Git
+  ignores them: CI builds them on every push to `main` (and nightly, for the
+  download counts) and publishes them on `registry.steelti.de/maps/` alone.
 - `tools/steel-tide-map.mjs` is generated from the game repository
   (`pnpm -C game/core maptools` there). Never edit it here.
 - `tools/sync-release.mjs` needs `gh` signed in; CI runs it. It keeps the

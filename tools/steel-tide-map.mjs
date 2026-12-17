@@ -40,8 +40,11 @@ const TERRAIN_KINDS = 20;
   ashland: { ground: Terrain.Sand, shore: Terrain.Rubble, hollow: Terrain.Rubble, height: Terrain.Lava }
 });
 const ARMOR_MATRIX = {
-  // rapid-fire small arms: shred soft skins, ping off armor plate
-  mg: { light: 1.5, medium: 0.8, heavy: 0.4, structure: 0.35, ship: 0.5, air: 0.7 },
+  // rapid-fire small arms: shred soft skins, full weight on medium armour,
+  // ping off heavy plate. Light armour is the Buggy, the engineer and the
+  // support pieces (howitzer, launcher, scout car, the Hornet), so a gun that
+  // only shredded those would be a gun for nothing: the front it meets is medium
+  mg: { light: 1.5, medium: 1, heavy: 0.4, structure: 0.35, ship: 0.5, air: 0.7 },
   // light autocannons: soft skins and light armor, poor against heavy plate;
   // at a helicopter (`lowFlying`, the only aircraft they reach) a third —
   // the BMP's 30 mm cocks up to 74° for exactly that, and hits it seldom
@@ -77,7 +80,7 @@ const MG = w({
   speed: 500,
   targets: ["ground"],
   turret: true,
-  muzzleOffset: 9.5,
+  muzzleOffset: 10.1,
   sound: "mg"
 });
 const ROOF_MG = w({
@@ -93,6 +96,7 @@ const ROOF_MG = w({
   mult: { air: 0.7, light: 0.7 },
   sound: "mg"
 });
+const HQ_WATCH_LIGHT = { x: -34, y: -82, near: 105, far: 225, radius: 64 };
 const DEFS = {
   // ================================================================= LAND
   //
@@ -128,6 +132,15 @@ const DEFS = {
     trail: "tread",
     sprite: "u.engineer"
   },
+  /**
+   * The Recon Buggy, drawn as a Jackal: an open patrol vehicle whose machine
+   * gun stands on a ring over the crew bay and turns on its own, so the hull
+   * need not come round to shoot. The ring is aft of the hull's centre, where
+   * the Willys of the Normandy look has its gun post. The gun swings round
+   * quick (`turretTurn`, a half turn in about five ticks), near the gun it
+   * replaced, which fired at once in any direction: at the default traverse
+   * the later first shot was enough to turn the Hotzone showcase's match.
+   */
   buggy: {
     id: "buggy",
     kind: "unit",
@@ -144,12 +157,16 @@ const DEFS = {
     detect: 4,
     speed: 120,
     turnRate: 6,
+    turretTurn: 20,
     vision: 10,
     radius: 7,
     body: { r: 10, len: 10 },
     weapons: [{ ...MG, sound: "mg" }],
     trail: "tire",
-    sprite: "u.buggy"
+    sprite: "u.buggy",
+    turretSprite: "tur.buggy",
+    // the ring's centre, measured on `u.buggy`
+    turretMounts: [{ x: 0, y: 2.4432 }]
   },
   ltank: {
     id: "ltank",
@@ -162,7 +179,7 @@ const DEFS = {
     buildTime: 9,
     pop: 1,
     power: -1,
-    hp: 300,
+    hp: 250,
     armor: "medium",
     directionalArmor: { front: 0.8, side: 1, rear: 1.2 },
     speed: 75,
@@ -174,14 +191,14 @@ const DEFS = {
     weapons: [w({
       id: "autocannon",
       cls: "autocannon",
-      dmg: 18,
+      dmg: 24,
       reload: 0.55,
       range: 4,
       projectile: "bullet",
       speed: 520,
       targets: ["ground", "ship"],
       turret: true,
-      muzzleOffset: 20.5,
+      muzzleOffset: 23.2,
       sound: "autocannon"
     })],
     trail: "tread",
@@ -227,7 +244,7 @@ const DEFS = {
     sprite: "u.mbt",
     turretSprite: "tur.mbt",
     // on the commander's hatch, measured on `tur.mbt`
-    airMount: { sprite: "tur.pintle", x: -2.6, y: 0.54 }
+    airMount: { sprite: "tur.pintle", x: -2.76, y: -2.67 }
   },
   htank: {
     id: "htank",
@@ -262,9 +279,9 @@ const DEFS = {
       mult: { heavy: 1.1, structure: 1 },
       turret: true,
       recoil: 2,
-      muzzleOffset: 40.47,
+      muzzleOffset: 40.16,
       bores: 2,
-      boreSpacing: 11.05,
+      boreSpacing: 10.78,
       splash: 14,
       burst: 2,
       burstDelay: 0.18,
@@ -274,7 +291,7 @@ const DEFS = {
     sprite: "u.htank",
     turretSprite: "tur.htank",
     // on the right-hand roof mounting plate, measured on `tur.htank`
-    airMount: { sprite: "tur.pintle", x: 3.58, y: -1.12 }
+    airMount: { sprite: "tur.pintle", x: 3.2, y: -0.5 }
   },
   td: {
     id: "td",
@@ -303,13 +320,13 @@ const DEFS = {
       range: 7,
       projectile: "missile",
       speed: 300,
-      // Twin canisters: concealed pivot (512,916), tips y=202, centres x=364/660;
+      // Twin canisters: swivel (512,687) of the 1024 × 1152 launcher, mouths y=153, centres x=362/661;
       // a 16 × 18 art frame at scale 1.5625. One missile per reload, alternating.
       targets: ["ground", "ship"],
       turret: true,
-      muzzleOffset: 13.0737,
+      muzzleOffset: 13.04,
       bores: 2,
-      boreSpacing: 7.2266,
+      boreSpacing: 7.3,
       homing: true,
       interceptable: true,
       sound: "missile"
@@ -319,20 +336,41 @@ const DEFS = {
     turretSprite: "tur.td"
   },
   /**
-   * The Flak Track (2026-10-01): a Gepard, a Shilka. Its guns reach a tile
-   * past a helicopter's missiles (6.5 to the Cobra's 5.5), so a Cobra that
-   * comes for the column comes into them first, and it is armoured to take
-   * the reply (360). And they fire on the ground too, at what a light
-   * cannon does to it — the ZSU-23-4 was the gun the Soviet columns in
-   * Afghanistan and Grozny turned on the hillsides — so a Flak Track in an
-   * army is a gun in the army, not a unit waiting on the sky. It looks to the
-   * sky first (`skyFirst` in game/combat.ts): an aircraft in reach takes it
-   * off a target on the ground.
+   * The Humvee: an Avenger, a light truck with a turret of two missile pods
+   * and a machine gun beside its cabin, a mixed truck: both are for what flies
+   * low (`lowOnly`: the helicopters and the drones), which the pods reach and
+   * nothing higher, and the gun is for the ground and the water as well, at
+   * about half on a light hull. It reaches a tile past a helicopter's
+   * missiles (6.5 to the Cobra's 5.5), so a Cobra that comes for the column
+   * comes into it first, and it is armoured to take the reply (360). It
+   * looks to the sky first (`skyFirst`): an aircraft in reach takes
+   * it off a target on the ground, save a Drone, which it takes last
+   * (`takenLast`).
+   *
+   * The pods wear a guise (`WeaponDef.guises`): a missile to see and to hear,
+   * and under it the unguided round of the quad cannon the line carried
+   * before the truck, one a flare does not draw off and a Hornet does not
+   * shrug off. The Hedgehog skin, a flak half-track, fires that round as
+   * itself: the weapon's own `muzzleOffset` is that mount's, the guise's the
+   * truck's. The machine gun keeps the cells that cannon had on the ground.
+   * Both went up a fifth in what they deliver on 2026-11-16, at a quicker
+   * rate: 21 every 16 ticks in the air (24 every 22 before), 5.5 every 4 on
+   * the ground.
+   *
+   * The machine gun fires on hulls only (`armors`, the Bulwark's rule), never
+   * on a building (2026-11-18; 0.3 to a structure before). The same day the
+   * truck became a mixed one: the pods reach only what flies low (every
+   * aircraft before), and the gun fires on that too, at full weight, and on
+   * land at 0.5 / 0.35 / 0.15 on light / medium / heavy (0.9 / 0.6 / 0.25
+   * before). Three Humvees hold four Cobras where four did; a jet is none of
+   * its business; four still beat four Buggies or a Wolf and lose to three
+   * Wolves or a Bison they used to beat (`.scratchpad/humvee-mg/`,
+   * `docs/measurements/2026-11-18-humvee-mg.md`).
    */
   flak: {
     id: "flak",
     kind: "unit",
-    aliases: ["flaktrack", "aa"],
+    aliases: ["humvee", "flaktrack", "aa"],
     domain: "ground",
     tier: 1,
     cost: 170,
@@ -345,31 +383,62 @@ const DEFS = {
     turnRate: 4.5,
     vision: 9,
     radius: 9,
+    skyFirst: true,
     body: { r: 14, len: 5 },
+    // Measured on the 992 × 1600 turret (pivot (496, 960), 62 px per art
+    // unit, drawn 1.5625×): the pods' mouths at row 741, their axes at x
+    // 294.5 and 692.5; the machine gun's muzzle at (619, 602).
     weapons: [w({
-      // air ×1.1 (2026-10-26, every AA gun a tenth harder), the ground cells
-      // untouched: the sky got stronger, the light cannon it is down there did not
+      // the Stingers: what flies low (`lowOnly`), and nothing higher
       id: "flakgun",
       cls: "aa",
-      dmg: 24,
-      reload: 0.7,
+      dmg: 21,
+      reload: 0.5,
       range: 6.5,
       projectile: "flak",
       speed: 460,
-      targets: ["air", "ground", "ship"],
-      mult: { air: 1.1, light: 0.9, medium: 0.6, heavy: 0.25, structure: 0.3, ship: 0.4 },
+      targets: ["air"],
+      lowOnly: true,
+      mult: { air: 1.1 },
       turret: true,
-      muzzleOffset: 19.3,
-      sound: "flak"
+      muzzleOffset: 19.05,
+      sound: "flak",
+      guises: [{ vs: "air", show: "missile", sound: "stinger", muzzleOffset: 5.52, bores: 2, boreSpacing: 10.03 }]
+    }), w({
+      // a heavy machine gun for what flies low (`lowOnly`) at the class's
+      // full weight, and on land at about half on a light hull, less on
+      // plate; hulls only (`armors`), never a building
+      id: "flakmg",
+      cls: "aa",
+      dmg: 5.5,
+      reload: 0.13,
+      range: 6.5,
+      projectile: "bullet",
+      speed: 620,
+      targets: ["air", "ground", "ship"],
+      lowOnly: true,
+      armors: ["light", "medium", "heavy", "ship", "air"],
+      mult: { light: 0.5, medium: 0.35, heavy: 0.15, structure: 0, ship: 0.4 },
+      turret: true,
+      muzzlePoints: [{ forward: 9.02, lateral: 3.1 }],
+      sound: "hmg"
     })],
-    trail: "tread",
+    trail: "tire",
     sprite: "u.flak",
     turretSprite: "tur.flak"
   },
+  /**
+   * The Carapace: a Pantsir, a heavy truck whose one turret carries missile
+   * tubes and a pair of cannon. The missiles are for what flies high
+   * (`highOnly`) and the cannon for what flies low (`lowOnly`): the
+   * helicopters, and the Hornet a missile cannot hold. Each delivers the
+   * same, a fifth over the launcher the line was before 2026-11-16: 125 a
+   * missile every 56 ticks (68 before), 9 a shell every 4.
+   */
   sam: {
     id: "sam",
     kind: "unit",
-    aliases: ["hawk", "aalauncher"],
+    aliases: ["carapace", "hawk", "aalauncher"],
     domain: "ground",
     tier: 2,
     cost: 400,
@@ -381,29 +450,47 @@ const DEFS = {
     speed: 60,
     turnRate: 4,
     vision: 10,
-    radius: 9,
-    body: { r: 13, len: 11 },
-    // one missile, one aircraft: no blast since 2026-10-26 (24 px before).
-    // Aircraft never crowd each other off a spot the way hulls do, so a flight
-    // stacks into a knot a blast would take whole (sam.test.ts); the reload
-    // went 2.5 → 2.25 s the same day. 125 dmg at 10 tiles: level with the SAM
-    // Site, and still two tiles past the longest thing in the air, the
-    // Albatross's missile
+    radius: 11,
+    // a heavy truck, drawn a fifth larger than the launcher it replaced: 20 × 44 px on the ground
+    body: { r: 15, len: 14 },
+    // one missile, one aircraft: no blast (sam.test.ts). Aircraft never crowd
+    // each other off a spot the way hulls do, so a flight stacks into a knot
+    // a blast would take whole. 125 dmg at 10 tiles: level with the SAM Site,
+    // and still two tiles past the longest thing in the air, the Albatross's
+    // missile.
+    // Measured on the 1026 × 1584 turret (pivot (513, 870), 46.6 px per art
+    // unit, drawn 1.5625×): the four tubes' mouths at row 638, their axes at
+    // x 275, 332, 695 and 752, fired outer pair then inner, left then right;
+    // the cannon's muzzles at row 369, their axes at x 395.5 and 631.5.
     weapons: [w({
       id: "sam",
       cls: "aa",
       dmg: 125,
-      reload: 2.25,
+      reload: 1.85,
       range: 10,
       projectile: "missile",
       speed: 420,
       targets: ["air"],
+      highOnly: true,
       turret: true,
-      muzzleOffset: 21.7,
-      bores: 2,
-      boreSpacing: 7.44,
       homing: true,
-      sound: "missile"
+      sound: "missile",
+      muzzlePoints: [{ forward: 7.79, lateral: -7.98 }, { forward: 7.79, lateral: 8.01 }, { forward: 7.79, lateral: -6.07 }, { forward: 7.79, lateral: 6.11 }]
+    }), w({
+      id: "samgun",
+      cls: "aa",
+      dmg: 9,
+      reload: 0.13,
+      range: 10,
+      projectile: "bullet",
+      speed: 800,
+      targets: ["air"],
+      lowOnly: true,
+      turret: true,
+      muzzleOffset: 16.8,
+      bores: 2,
+      boreSpacing: 7.92,
+      sound: "autocannon"
     })],
     trail: "tire",
     sprite: "u.sam",
@@ -437,7 +524,7 @@ const DEFS = {
       projectile: "shell",
       speed: 260,
       targets: ["ground", "ship"],
-      muzzleOffset: 17,
+      muzzleOffset: 25.9,
       splash: 48,
       arc: true,
       spread: 26,
@@ -446,6 +533,20 @@ const DEFS = {
     trail: "tread",
     sprite: "u.arty"
   },
+  /**
+   * Rocket artillery after the M270: an armoured cab, a tracked chassis and
+   * a launcher box over the rear carrying two six-rocket pods (`rack` of
+   * pods, `rackPod` in game/combat.ts). What its target needs of what is
+   * loaded goes in one ripple — twelve rockets from full at anything a pod
+   * would not put down, one pod at a lone engineer (`podsWanted`) — and
+   * the crane loads the pods back
+   * one at a time, half a minute each and only with the vehicle stopped
+   * (`loadsStill`: a launcher on the move keeps what it has loaded, and
+   * fires it), so an opening strike is twelve and a launcher kept in the
+   * fight throws a pod of six every thirty seconds it stands.
+   * A full ripple is more than a base Interrupter's magazine; a pod is not.
+   * Light enough for a Condor's hold (`cargoWeight`).
+   */
   mlrs: {
     id: "mlrs",
     kind: "unit",
@@ -462,43 +563,66 @@ const DEFS = {
     speed: 40,
     turnRate: 2.8,
     vision: 8,
-    radius: 11,
+    radius: 12,
     requires: ["radar"],
-    cargoWeight: 4,
-    body: { r: 20, len: 7 },
+    cargoWeight: 2,
+    // the launcher box swings round slowly on its ring: half a turn in three
+    // seconds; and it backs off a short way rather than turning tail, as a
+    // tank does, its cab and launcher still toward what it fired at
+    turretTurn: 1,
+    reverses: true,
+    // the sheet's vehicle is 32.0 by 55.5 world px over the tracks: a
+    // half-beam and a pixel, and the length less the two round ends
+    body: { r: 17, len: 21 },
     weapons: [w({
       id: "rockets",
       cls: "he",
-      dmg: 72,
-      reload: 8,
+      dmg: 80,
+      reload: 30,
       range: 13,
       minRange: 4,
       projectile: "rocket",
       speed: 300,
-      // Inclined 2×3 muzzle face: pivot (512,520), columns x414/610,
-      // rows y291/431/584 on the 1024×1536 master. A 20×30 art frame
-      // at scale 1.5625; fire left/right pairs from front to rear, one
-      // rocket a tube.
+      // the twelve tubes' open mouths, two pods of three by two, measured
+      // off tur.mlrs (960 × 1056 at 48 px an art px): rows y 154.5 and
+      // 244.5, columns x 204.5, 303.75, 402.25 | 555.25, 654.25, 753.25,
+      // about the turntable at (480, 418), times the display scale. The left
+      // pod is the rack's first, the right its second; each ripples outer,
+      // inner and middle, a row about
       targets: ["ground", "ship"],
       muzzlePoints: [
-        { forward: 6.988525390625, lateral: -2.99072265625 },
-        { forward: 6.988525390625, lateral: 2.99072265625 },
-        { forward: 2.716064453125, lateral: -2.99072265625 },
-        { forward: 2.716064453125, lateral: 2.99072265625 },
-        { forward: -1.953125, lateral: -2.99072265625 },
-        { forward: -1.953125, lateral: 2.99072265625 }
+        { forward: 8.577473958333334, lateral: -8.968098958333334 },
+        { forward: 5.647786458333334, lateral: -2.530924479166667 },
+        { forward: 8.577473958333334, lateral: -2.530924479166667 },
+        { forward: 5.647786458333334, lateral: -8.968098958333334 },
+        { forward: 8.577473958333334, lateral: -5.7373046875 },
+        { forward: 5.647786458333334, lateral: -5.7373046875 },
+        { forward: 8.577473958333334, lateral: 8.894856770833334 },
+        { forward: 5.647786458333334, lateral: 2.4495442708333335 },
+        { forward: 8.577473958333334, lateral: 2.4495442708333335 },
+        { forward: 5.647786458333334, lateral: 8.894856770833334 },
+        { forward: 8.577473958333334, lateral: 5.672200520833334 },
+        { forward: 5.647786458333334, lateral: 5.672200520833334 }
       ],
       splash: 48,
       arc: true,
+      rack: 2,
       burst: 6,
       burstDelay: 0.16,
       spread: 36,
       turret: true,
-      sound: "rocket"
+      sound: "rocket",
+      loadsStill: true
     })],
     trail: "tread",
     sprite: "u.mlrs",
-    turretSprite: "tur.mlrs"
+    turretSprite: "tur.mlrs",
+    // the turntable the hull's sheet paints, astern of the vehicle's middle
+    // (1048 against 932 on the 1824 px master, 48 px an art px)
+    turretMounts: [{ x: 0, y: 2.4166666666666665 }],
+    // the pods on the launcher: a pod fired shows its tubes open until the
+    // crane has loaded it back (`render/launchRails.ts`)
+    rails: { bay: "dec.mlrs.pod", on: "turret" }
   },
   /**
    * The radar station's circle on wheels — smaller (16 tiles to its 24) but
@@ -540,8 +664,8 @@ const DEFS = {
   /**
    * Level 3 of the war factory. The Salamander is the siege piece for the
    * turtle Tier 3 builds — Bastions behind Interrupters, where the Tempest's
-   * rockets are shot out of the sky: its round is a *shell*, which point
-   * defence never touches, with a blast two tiles across that hits everything
+   * rockets are shot out of the sky: its round is a *shell*, which no tower
+   * touches, with a blast two tiles across that hits everything
    * in it at full value. The blast does not know whose side it is on
    * (`friendlyFire`): the Mammoths escorting it burn if they stand in the
    * footprint, and its minimum range is what keeps it from catching itself.
@@ -587,7 +711,7 @@ const DEFS = {
       // launched with, and is 78 now the spread scales over a longer reach
       // (`salamander.test.ts`)
       turret: true,
-      muzzleOffset: 16,
+      muzzleOffset: 10.19,
       splash: 72,
       arc: true,
       spread: 16,
@@ -603,42 +727,188 @@ const DEFS = {
     // whose turret *fires* declares it here rather than in the sprite
     // manifest: the manifest moves the drawing and the sim cannot read a
     // sheet, so a ring named only there put the round out of the barrel.
-    turretMounts: [{ x: 0, y: -1 }]
+    turretMounts: [{ x: 0, y: -3.1875 }]
   },
   /**
-   * Point defence on tracks: the Interrupter's magazine on a hull and no gun
-   * at all. Weaker than the tower on purpose — six rounds and one back every
-   * 1.5 s against the tower's eight and one every 0.75 s. Six rounds are a
-   * whole Tempest salvo, so one Bulwark stops all but the odd rocket of a
-   * lone launcher (the reload between salvos falls a round short), and two
-   * blank it (bulwark.test.ts). Shells still land.
+   * Counter-artillery on wheels: the US Army's C-RAM — the Navy's Phalanx,
+   * its radome over a 20 mm six-barrel Gatling, set down on land —
+   * amidships on a long eight-wheeled truck. It shoots down what tube
+   * artillery lobs (`interceptArtillery`): the Thunder's shell, the
+   * Salamander's, the Sovereign's broadside, and the Aegis's deck gun
+   * shelling the shore (`WeaponDef.artillery`), which no tower touches. Never a
+   * rocket or a missile: those are the Interrupter's, so a Tempest's salvo
+   * and a Scorpion's pair come down through it.
+   *
+   * One Bulwark holds about three Thunders, two things setting the number:
+   *
+   * - **How many shells fit into one's flight.** The gun is the point
+   *   defence (`gunDefence`, game/combat.ts): a shell in reach takes it off
+   *   whatever it was shooting, the mount comes round at twice a launcher's
+   *   pace (`GUN_TRAIN`) with its barrels spinning up (`spinUp`, half the
+   *   Gatling Turret's: a shell is in reach for under a second), and a
+   *   stream held on the shell for `interceptDwell` brings it down in the
+   *   air. Three Thunders firing together put the odd shell through, four
+   *   one a volley, and a second Bulwark holds six; a dwell any longer and
+   *   three break it.
+   * - **How much fire the barrels pay off.** The stream at a shell runs flat
+   *   out, twice the gun's own cadence (`interceptRate`), nine rounds or so
+   *   a shell, and heats the barrels as fast; fire at a hull heats them too.
+   *   They hold three seconds of the gun's own fire and take six to cool
+   *   once overheated (`heatLimit`, `coolTime`, the Gatling Turret's rule
+   *   made heavier), silent the while, shells and all. Three Thunders' fire
+   *   spread over their reload never overheats it; five do within a minute,
+   *   and their shells land through the silence.
+   *
+   * Its own gun is for its own skin: hulls alone, never a building
+   * (`armors`), out to three tiles, inside every tank gun, so it is an
+   * escort behind the line and never the line. A long truck carrying a
+   * naval mount and its generator, under a tile a second and a Tempest's
+   * weight in a transport, over a thin 300 hp of medium plate: it moves
+   * with the siege it covers, never ahead of it, and dies to the shells it
+   * lets through.
+   *
+   * Level 3 of the war factory and a radar, as the Tempest and the
+   * Salamander are. `bulwark.test.ts`.
    */
   bulwark: {
     id: "bulwark",
     kind: "unit",
-    aliases: ["interrupter", "pd"],
+    aliases: ["cram", "phalanx", "ciws", "pd"],
     domain: "ground",
     tier: 3,
-    cost: 650,
-    buildTime: 32,
-    pop: 2,
-    power: -2,
-    hp: 520,
+    cost: 700,
+    buildTime: 36,
+    pop: 3,
+    power: -3,
+    hp: 300,
     armor: "medium",
-    speed: 60,
-    turnRate: 4,
+    speed: 28,
+    turnRate: 2,
     vision: 9,
+    radius: 13,
+    requires: ["radar"],
+    cargoWeight: 4,
+    // the sheet's truck is 19.9 by 52.6 world px with the tyres: a half-beam
+    // and a pixel, and the length less the two round ends
+    body: { r: 11, len: 30 },
+    weapons: [w({
+      // 20 mm on a rotary gun, the Gatling Turret's cadence: a round every
+      // other tick, `reload` just under two ticks for that gun's reason.
+      // tur.bulwark: the barrels' muzzle face at row 209 of the 1056 px
+      // master, 455 px ahead of the pivot at 48 px an art px: 455 / 48 art
+      // px * 1.5625 display scale
+      id: "cram",
+      cls: "autocannon",
+      dmg: 5,
+      reload: 0.066,
+      range: 3,
+      projectile: "bullet",
+      speed: 760,
+      // hulls only (`armors`): a gun for its own skin, never for a building
+      targets: ["ground", "ship"],
+      armors: ["light", "medium", "heavy", "ship", "air"],
+      mult: { medium: 1.5, structure: 0 },
+      turret: true,
+      muzzleOffset: 14.811197916666666,
+      spinUp: 0.25,
+      spread: 10,
+      heatLimit: 3,
+      coolTime: 6,
+      sound: "gatling"
+    })],
+    interceptRange: 6,
+    interceptDwell: 0.3,
+    interceptRate: 2,
+    interceptArtillery: true,
+    trail: "tire",
+    sprite: "u.bulwark",
+    turretSprite: "tur.bulwark",
+    // the turntable amidships: (480, 916) on the 960 × 1728 hull master,
+    // (916 - 864) / 48 art px astern of its centre. The gun fires from it, so
+    // the sim reads it here (the Salamander's reason)
+    turretMounts: [{ x: 0, y: 1.0833333333333333 }]
+  },
+  /**
+   * A 50 kW-class laser on an eight-wheeled hull (the Army's DE M-SHORAD,
+   * a Stryker with a beam director on its roof). It fires a beam, not
+   * rounds: a pulse of damage a tenth of a second for as long as the beam
+   * is held on what it is burning, and every second of it comes off one
+   * battery (`heatLimit`) that, once flat, takes `coolTime` to charge again
+   * while the laser stands dark. A battery part spent charges back whenever
+   * the beam is off, at the same rate.
+   *
+   * - **One beam, one target, missiles first.** The beam director is point
+   *   defence too (`interceptDwell`, `gunDefence` in game/combat.ts): an
+   *   enemy guided missile in reach takes it off whatever it was burning,
+   *   and is held under the beam until it goes down, off the same battery.
+   *   Guided missiles only (`interceptGuidedOnly`): a rocket salvo and a
+   *   ballistic missile are the Interrupter's, and a shell the Bulwark's.
+   * - **Thin skins only** (`armors`): drones and the helicopters at treetop
+   *   height (`lowOnly`), soft vehicles and hulls on the water. Plate and
+   *   buildings are none of its business — a 50 kW beam scorches a tank's
+   *   paint — so it never spends its battery on them; jets and bombers are
+   *   past before the beam can dwell.
+   * - **A power plant's worth of draw.** `power: -20`, ten times its pop:
+   *   the one unit that breaks the rule that a unit draws its population
+   *   (`power.test.ts`), because what it carries is a generator's load.
+   *
+   * Smoke beats it as it beats every gun (`SMOKE_SIGHT`), and the Hornet's
+   * `missileProof` does not, since the beam is no missile. The Arsenal's,
+   * beside the Bulwark, behind the radar.
+   */
+  sentinel: {
+    id: "sentinel",
+    kind: "unit",
+    aliases: ["laser", "shorad", "hel", "dem"],
+    domain: "ground",
+    tier: 3,
+    cost: 600,
+    buildTime: 30,
+    pop: 2,
+    power: -20,
+    hp: 400,
+    armor: "medium",
+    speed: 75,
+    turnRate: 4,
+    vision: 10,
     radius: 10,
     requires: ["radar"],
-    body: { r: 9, len: 9 },
-    weapons: [],
-    interceptRange: 5,
-    interceptMag: 6,
-    interceptReload: 1.5,
-    interceptMuzzleOffset: 12,
-    trail: "tread",
-    sprite: "u.bulwark",
-    turretSprite: "tur.bulwark"
+    // the sheet's hull is 18.7 by 35.6 world px with the tyres: a half-beam
+    // and a pixel, and the length less the two round ends
+    body: { r: 10, len: 15 },
+    weapons: [w({
+      // the beam: a pulse of 6.5 every three ticks (a hair under 0.1 s, or
+      // the float sum lands a tick late), 65 a second held
+      id: "hel",
+      cls: "aa",
+      dmg: 6.5,
+      reload: 0.099,
+      range: 7,
+      projectile: "bullet",
+      speed: 5e3,
+      targets: ["air", "ground", "ship"],
+      lowOnly: true,
+      armors: ["light", "air", "ship"],
+      mult: { air: 1.2, light: 2, ship: 1, medium: 0.1, heavy: 0.1, structure: 0.1 },
+      // tur.sentinel: the head's window band, rows 196–290 of the 1152 px
+      // master, its middle 333 px ahead of the pivot at 144 px an art px:
+      // 333 / 144 art px * 1.5625 display scale
+      turret: true,
+      muzzleOffset: 3.61328125,
+      heatLimit: 6,
+      coolTime: 15,
+      sound: "laser",
+      // a pulse shines at full until the next one is laid, a tenth on, and
+      // fades over the rest: one held line while it fires, not a flicker
+      beam: { color: "#ffb36b", width: 1.6, life: 0.16, hold: 0.1 }
+    })],
+    interceptRange: 7,
+    interceptDwell: 0.2,
+    interceptGuidedOnly: true,
+    interceptMuzzleOffset: 3.61328125,
+    trail: "tire",
+    sprite: "u.sentinel",
+    turretSprite: "tur.sentinel"
   },
   /**
    * The fire curtain, and the glass cannon that lays it. The Drake's weapon
@@ -724,7 +994,7 @@ const DEFS = {
       targets: ["ground", "ship"],
       mult: { light: 1.5, medium: 1.1, heavy: 0.45, ship: 0.5, structure: 1.3 },
       turret: true,
-      muzzleOffset: 18.5,
+      muzzleOffset: 22.27,
       splash: 38,
       burst: 30,
       burstDelay: 0.03,
@@ -747,7 +1017,7 @@ const DEFS = {
    * water, `terrCostAmphib`). Afloat it is a *ship* to every gun — a
    * torpedo, an anti-ship missile and a naval gun all find it — and ashore
    * a vehicle, judged by the tile under it (`targetCat`); it is medium
-   * armour either way, and a Flak Track reaches it on both. It never boards a
+   * armour either way, and a Humvee reaches it on both. It never boards a
    * transport: it is its own.
    *
    * Built at the level-2 naval yard *and* the level-2 war factory — it
@@ -788,8 +1058,8 @@ const DEFS = {
     // a pixel, and the length less the two round ends
     body: { r: 11, len: 14 },
     weapons: [w({
-      // tur.gator: measured pivot y=1000, muzzle y=300 on the 1536px
-      // master; 700/1536 * 21 art px * 1.5625 display scale
+      // tur.gator: measured pivot y=656, muzzle y=99 on the 1008px
+      // master; 557/1008 * 21 art px * 1.5625 display scale
       id: "autocannon",
       cls: "autocannon",
       dmg: 20,
@@ -799,7 +1069,7 @@ const DEFS = {
       speed: 520,
       targets: ["ground", "ship"],
       turret: true,
-      muzzleOffset: 14.95361328125,
+      muzzleOffset: 18.131510416666668,
       sound: "autocannon"
     })],
     trail: "tire",
@@ -812,8 +1082,7 @@ const DEFS = {
   // ------------------------------------------------------ the doctrines' own
   //
   // Three units the tech tree unlocks (`game/tech.ts`), one a doctrine, each a
-  // rule the game already had put on a new hull the way the Bulwark put the
-  // interrupter on tracks — so the new work stays in the tree and the
+  // rule the game already had put on a new hull — so the new work stays in the tree and the
   // abilities. All three are real equipment: the eight-wheeled gun carrier,
   // the ballistic missile on its launcher truck, the armoured recovery tank.
   /**
@@ -822,15 +1091,15 @@ const DEFS = {
    * Lancet's poorer cousin — flown into what it is sent at and gone with it.
    * It never picks a target of its own (`kamikaze`): it hovers where it is
    * put until an order names a unit, a building or a spot on the ground,
-   * then flies there and goes off. Cheap, quick and made of nothing: a Flak
-   * Track swats it, and so does a machine gun or an autocannon, since it
-   * comes in at treetop height (`lowFlying`), but no guided anti-air
-   * missile holds it (`missileProof`): a Hawk, a SAM Site or a Falcon is
-   * no answer to it, and drone jammers are (`droneJammers`); the charge is the
-   * anti-tank one (`at`), wasted on a jeep. Eight a faction at most, those on
-   * a line's queue counted (`limit`): fifty of them, each a fair trade for
-   * a third of a tank and each certain to arrive, deleted any army (the
-   * user's word, 2026-09-26). Off the
+   * then flies there and goes off. Cheap, quick and made of nothing: a Humvee
+   * swats it, and so does a machine gun or an autocannon — the Carapace's
+   * twin cannon among them — since it comes in at treetop height
+   * (`lowFlying`), but no guided anti-air missile holds it (`missileProof`):
+   * a SAM Site or a Falcon is no answer to it, and drone jammers are (`droneJammers`); the charge is the
+   * anti-tank one (`at`), wasted on a jeep. Ten a faction in the field at
+   * most (`limit`): fifty of them, each a fair trade for a third of a tank
+   * and each certain to arrive, deleted any army. The line still takes
+   * more, and holds each finished one at the door until one is spent. Off the
    * Advanced Airbase, where everything else that flies is built (the Jaguar
    * it replaced came off the Advanced War Factory, but a line is read by
    * what it turns out, `yardKind`, and a war factory with a drone on its
@@ -855,6 +1124,7 @@ const DEFS = {
     turnRate: 6,
     vision: 7,
     radius: 7,
+    airframe: 8,
     altitude: 8,
     hovers: true,
     kamikaze: true,
@@ -880,12 +1150,13 @@ const DEFS = {
     sprite: "u.hornet",
     // four props, one on each motor at the ends of its X (the code-drawn
     // frame's motors, and the painted sheet's, measured), small, the
-    // diagonal pairs turning against each other as a quadcopter's do
+    // diagonal pairs turning against each other as a quadcopter's do; two
+    // blades each, from its model (`dec.hornet.prop`)
     rotors: [
-      { x: -7.3, y: -7.3, scale: 0.38, phase: 0, spin: 1, prop: true },
-      { x: 7.3, y: -7.3, scale: 0.38, phase: 0.7, spin: -1, prop: true },
-      { x: 7.3, y: 7.3, scale: 0.38, phase: 1.9, spin: 1, prop: true },
-      { x: -7.3, y: 7.3, scale: 0.38, phase: 2.6, spin: -1, prop: true }
+      { x: -7.3, y: -7.3, scale: 0.38, phase: 0, spin: 1, prop: true, sprite: "dec.hornet.prop" },
+      { x: 7.3, y: -7.3, scale: 0.38, phase: 0.7, spin: -1, prop: true, sprite: "dec.hornet.prop" },
+      { x: 7.3, y: 7.3, scale: 0.38, phase: 1.9, spin: 1, prop: true, sprite: "dec.hornet.prop" },
+      { x: -7.3, y: 7.3, scale: 0.38, phase: 2.6, spin: -1, prop: true, sprite: "dec.hornet.prop" }
     ]
   },
   /**
@@ -896,7 +1167,8 @@ const DEFS = {
    * aircraft: it is a crane and a welder, not an engineer. No gun and heavy
    * plate, so it follows the column into the fire; born with the emergency
    * repair that trebles the aura for six seconds. One Hercules does not mend
-   * another, as one tower does not mend another.
+   * another, as one tower does not mend another; a tower mends a Hercules,
+   * which cannot mend it back (`repairAuraAccepts`).
    */
   hercules: {
     id: "hercules",
@@ -929,13 +1201,24 @@ const DEFS = {
    * **Hammer's ballistic missile** (`ballisticMissiles`, and the radar the
    * Arsenal already needs): the launcher truck and its two rounds — the
    * Iskander's pair. Eighteen tiles, past the Sovereign and everything else
-   * that fires at the ground, one pair every thirty seconds, and a big blast
-   * each. The answer is already standing in most bases: the missile is
-   * ordnance, and point defence takes it out of the air one round a missile
-   * (`interceptable`), so a Scorpion's siege starts with the interrupters.
+   * that fires at the ground, and a big blast each. The two lie on a rack
+   * (`rack`) and are loaded one at a time, fifteen seconds each and only
+   * with the truck stopped (`loadsStill`, as the Tempest's pods: on the move
+   * it keeps what it has loaded, and fires it): the launcher fires whatever
+   * it has loaded the moment it has a target — the pair 0.9 s apart, or the
+   * one — so a pair every thirty seconds it stands when it waits for both, a
+   * missile every fifteen when it does not. Point defence is the answer, and an expensive one: the missile is
+   * ordnance (`interceptable`), but a big hardened body coming down fast, so
+   * a tower spends four rounds on each (`interceptRounds`). One pair is a
+   * whole Missile Interrupter's magazine: one tower still holds one launcher
+   * and is empty after it, two launchers put half their missiles through it,
+   * and a base wants about a tower for every launcher it faces. A lone
+   * Aegis's one round cannot bring one down.
    * It sees seven tiles and throws eighteen — a Scorpion is blind without a
    * radar car, a drone or a plane over the target. No turret: the erector
-   * lays the launcher's whole hull on the bearing, as the howitzer does.
+   * lays the launcher's whole hull on the bearing, as the howitzer does. Each
+   * missile goes up from where it lies on the bed (`muzzlePoints`, the left
+   * then the right) and is gone from it until it is loaded again.
    */
   scorpion: {
     id: "scorpion",
@@ -960,24 +1243,30 @@ const DEFS = {
       id: "tbm",
       cls: "he",
       dmg: 400,
-      reload: 30,
+      reload: 15,
       range: 18,
       minRange: 6,
       projectile: "missile",
       speed: 230,
       targets: ["ground", "ship"],
-      muzzleOffset: 6,
       splash: 64,
       arc: true,
       spread: 30,
-      burst: 2,
+      rack: 2,
       burstDelay: 0.9,
+      // the middle of each missile on the bed, measured off the painted master (`prepare-painted-scorpion.mjs`)
+      muzzlePoints: [{ forward: -4.3, lateral: -2.4 }, { forward: -4.3, lateral: 2.5 }],
       interceptable: true,
+      interceptRounds: 4,
       mark: "bomb",
-      sound: "missile"
+      sound: "tbm",
+      loadsStill: true
     })],
     trail: "tire",
-    sprite: "u.scorpion"
+    sprite: "u.scorpion",
+    // the missiles on the bed: each leaves it as the round in the air, and
+    // its bay shows empty until the reload runs it back on
+    rails: { round: "pr.tbm", bay: "dec.scorpion.bay" }
   },
   // ================================================================== SEA
   //
@@ -998,15 +1287,17 @@ const DEFS = {
     power: -1,
     hp: 260,
     armor: "ship",
-    speed: 90,
+    speed: 100,
     turnRate: 3.4,
     vision: 9,
     radius: 9,
     body: { r: 6.1, len: 20.7 },
     weapons: [w({
-      // the 30 mm reaches aircraft too, at a quarter (since 2026-09-27): the
-      // first yard's one answer to the sky, enough to see off a helicopter
-      // with a few boats and never a Flak Track's worth per metal
+      // the 30 mm reaches aircraft too, at a quarter (since 2026-09-27), and
+      // of the sky only what flies low (`lowOnly`, since 2026-11-18): the
+      // helicopters and the drones. Enough to see off a helicopter with a
+      // few boats and never a Humvee's worth per metal; a jet or a bomber is
+      // the Aegis's
       id: "autocannon",
       cls: "autocannon",
       dmg: 16,
@@ -1015,15 +1306,16 @@ const DEFS = {
       projectile: "bullet",
       speed: 520,
       targets: ["ground", "ship", "air"],
+      lowOnly: true,
       mult: { ship: 0.8, air: 0.25 },
       turret: true,
-      muzzleOffset: 11.44,
+      muzzleOffset: 12.0484375,
       sound: "autocannon"
     })],
     trail: "wake",
     sprite: "u.gunboat",
     turretSprite: "tur.gunboat",
-    turretMounts: [{ x: 0, y: -2 }]
+    turretMounts: [{ x: 0, y: -1.6875 }]
   },
   /**
    * The missile boat hits a hull harder than any gun afloat and fires on
@@ -1036,6 +1328,10 @@ const DEFS = {
    * round): five boats sank two Aegis at equal metal with nine tenths of
    * their own hull left. A Sovereign sailing alone still has no answer to
    * them; its escort is what has one.
+   *
+   * Damage Control (Anvil's Damage Control Parties) since 2026-11-14, in
+   * the retired Orca's place: a pack that wins a missile exchange can mend
+   * its hulls for the next one.
    */
   mboat: {
     id: "mboat",
@@ -1043,13 +1339,14 @@ const DEFS = {
     aliases: ["missileboat", "corvette"],
     domain: "ship",
     tier: 1,
+    ability: "damageControl",
     cost: 280,
     buildTime: 18,
     pop: 2,
     power: -2,
     hp: 300,
     armor: "ship",
-    speed: 80,
+    speed: 95,
     turnRate: 3,
     vision: 9,
     radius: 10,
@@ -1059,7 +1356,7 @@ const DEFS = {
       cls: "ashm",
       dmg: 170,
       reload: 5,
-      range: 8,
+      range: 10,
       projectile: "missile",
       speed: 320,
       targets: ["ship"],
@@ -1072,18 +1369,21 @@ const DEFS = {
     sprite: "u.mboat"
   },
   /**
-   * The fleet's eyes, as the Owl is the column's: it sees 16 tiles, the
-   * Owl's own circle, so the Sovereign's guns and the Kraken's missiles
-   * beside it have something to fire at out to their reach. It never turns
-   * its own gun on the shore — the deck gun fires on ships alone, as the
-   * missile boat's missiles do — so what it sees on land is for the guns it
-   * sails with.
+   * The fleet's escort. It sees as far as the Orca, a little past its own
+   * missiles; the lookout's 16 tiles it carried from 2026-10-25 went to the
+   * Sirius (`intelship`) on 2026-11-19, a hull built to see and nothing
+   * else. Its deck gun reaches past a tank's and a gun turret's, at ships
+   * and at the shore — a naval gun's reach over a land gun's — and stops
+   * short of the artillery, rocket launchers and headquarters roof that
+   * answer it there.
    *
-   * It carries the fleet's point defence, too: three ready rounds against
-   * guided ordnance, one back every three seconds, out to seven tiles — over
-   * the hulls beside it as well as its own. Small enough that a salvo is
-   * thinned rather than blanked: one Aegis just outlasts three missile boats
-   * and four sink it, and two of them see off five with most of their plate.
+   * It carries the fleet's point defence, too: one ready round against
+   * guided ordnance, back three seconds after it goes, out to seven tiles —
+   * over the hulls beside it as well as its own. One round since 2026-12-01
+   * (three before): it takes the first missile of a salvo and the rest come
+   * through, so a fleet thins a salvo with several escorts, not one.
+   * A ballistic missile takes four rounds, more than one Aegis holds: a fleet
+   * under a Scorpion needs four, or the launcher dead.
    * The rounds go up from the deck; the gun's ring stays on its own target
    * (`pdTrainsTurret`).
    */
@@ -1100,13 +1400,13 @@ const DEFS = {
     power: -3,
     hp: 900,
     armor: "ship",
-    speed: 65,
+    speed: 72,
     turnRate: 2.6,
-    vision: 16,
+    vision: 10,
     sonar: 9,
     radius: 13,
     interceptRange: 7,
-    interceptMag: 3,
+    interceptMag: 1,
     interceptReload: 3,
     interceptMuzzleOffset: 12,
     // measured at the ship's display scale (core/metrics.ts): a beam of 46.2
@@ -1114,17 +1414,20 @@ const DEFS = {
     body: { r: 23.1, len: 74.25 },
     weapons: [
       w({
-        // The deck gun works ships; the forward VLS answers the sky.
+        // The deck gun works ships and the shore; the forward VLS answers the
+        // sky. Its shells fly flat but are artillery to a Bulwark
+        // (`artillery`, since 2026-11-18), which shoots them down
         id: "navgun",
         cls: "navgun",
         dmg: 40,
         reload: 1.5,
-        range: 5.5,
+        range: 8,
         projectile: "shell",
         speed: 420,
-        targets: ["ship"],
+        targets: ["ground", "ship"],
+        artillery: true,
         turret: true,
-        muzzleOffset: 15.796,
+        muzzleOffset: 14.59541,
         splash: 10,
         sound: "cannon"
       }),
@@ -1143,11 +1446,11 @@ const DEFS = {
         range: 8.5,
         projectile: "missile",
         speed: 430,
-        // Hatch grid centre: 8.2 art px forward at the hull's 2.8875 scale.
+        // Hatch block centre: 7.96667 art px forward at the hull's 2.8875 scale.
         targets: ["air"],
         homing: true,
         vertical: true,
-        muzzleOffset: 23.6775,
+        muzzleOffset: 23.00375,
         sound: "missile"
       }),
       w({
@@ -1155,13 +1458,12 @@ const DEFS = {
         // stays with its light deck gun and the fleet's offensive ships.
         id: "torpedo",
         cls: "torpedo",
-        dmg: 160,
-        reload: 3.2,
-        range: 7,
+        dmg: 75,
+        reload: 2.5,
+        range: 8.5,
         projectile: "torpedo",
         speed: 150,
         targets: ["sub"],
-        mult: { sub: 1.9 },
         homing: true,
         sound: "torpedo"
       })
@@ -1210,7 +1512,7 @@ const DEFS = {
         targets: ["ground", "ship", "air"],
         mult: { medium: 1.1, heavy: 0.8, structure: 0.8 },
         turret: true,
-        muzzleOffset: 25.3125,
+        muzzleOffset: 26.6015625,
         splash: 12,
         sound: "cannon"
       }),
@@ -1252,7 +1554,7 @@ const DEFS = {
     power: -2,
     hp: 550,
     armor: "sub",
-    speed: 55,
+    speed: 62,
     turnRate: 2.6,
     vision: 8,
     sonar: 8,
@@ -1264,7 +1566,7 @@ const DEFS = {
       cls: "torpedo",
       dmg: 160,
       reload: 3.5,
-      range: 6.5,
+      range: 8,
       projectile: "torpedo",
       speed: 150,
       targets: ["ship", "sub"],
@@ -1288,13 +1590,17 @@ const DEFS = {
    * reload went 5 → 7 s afterwards, then to 20 s on 2026-10-08 alongside
    * a wider firing envelope (4–17 tiles) and the move to the Deepwater
    * Yard: a slower siege salvo with a larger blind zone close to the hull.
+   * The reach is 20 tiles: lying off a coast with its whole length between
+   * its guns and the beach, the main battery still shells well inland. The
+   * blind zone is 6 tiles, so a boat that closes on the hull is under its
+   * guns and the escorts' to deal with.
    *
-   * The secondaries are its answer to the sky (since 2026-09-27): four
-   * Cobras used to sink it without a loss and two Albatrosses likewise.
-   * A battery of their own (`hasAirMount` in combat.ts), so they fire while
-   * the main guns are on the shore and never pull the turrets round; 6.5
-   * tiles, past a helicopter's missiles and short of the Albatross's, whose
-   * answer is still the Aegis riding with it.
+   * The secondaries are its answer to the helicopters (since 2026-09-27):
+   * four Cobras used to sink it without a loss. A battery of their own
+   * (`hasAirMount` in combat.ts), so they fire while the main guns are on
+   * the shore and never pull the turrets round; 6.5 tiles, past a
+   * helicopter's missiles. They reach only what flies low (`lowOnly`): a jet
+   * or a bomber is the Aegis's riding with it.
    */
   btlship: {
     id: "btlship",
@@ -1309,7 +1615,7 @@ const DEFS = {
     power: -5,
     hp: 2500,
     armor: "ship",
-    speed: 45,
+    speed: 78,
     turnRate: 1.6,
     vision: 10,
     radius: 20,
@@ -1324,21 +1630,21 @@ const DEFS = {
       cls: "he",
       dmg: 120,
       reload: 20,
-      range: 17,
-      minRange: 4,
+      range: 20,
+      minRange: 6,
       projectile: "shell",
       speed: 300,
       targets: ["ground", "ship"],
       mult: { heavy: 1, ship: 1.2 },
-      // 1024 × 1536 turret master: pivot y=921.6, tips y=86, barrel centres
-      // x=425/598, mapped to the original 10 × 16 art frame at scale 3.8.
+      // 800 × 1280 turret master: pivot y=768, tips y=197, barrel centres
+      // x=337/464, the 10 × 16 art frame at scale 3.8.
       // A broadside rippled down the deck: both barrels of A, then B, then X,
       // far enough apart for each turret's report to be heard (`arty` holds
       // 120 ms between plays in core/audio.ts).
       turret: true,
-      muzzleOffset: 33.076,
+      muzzleOffset: 27.1225,
       bores: 2,
-      boreSpacing: 6.42,
+      boreSpacing: 6.0325,
       splash: 54,
       arc: true,
       burst: 6,
@@ -1355,6 +1661,7 @@ const DEFS = {
       projectile: "flak",
       speed: 460,
       targets: ["air"],
+      lowOnly: true,
       turret: true,
       sound: "flak"
     })],
@@ -1385,7 +1692,7 @@ const DEFS = {
     power: -6,
     hp: 2600,
     armor: "ship",
-    speed: 40,
+    speed: 78,
     turnRate: 1.3,
     vision: 11,
     radius: 24,
@@ -1394,33 +1701,36 @@ const DEFS = {
     transportCap: 10,
     transportDomain: "air",
     rearmsAir: true,
+    // Both guns fire a fifth faster since 2026-11-18, the same rounds: the
+    // naval gun every 50 ticks (60 before; 1.66 s, a hair under 50 ticks so
+    // the float sum never lands a tick late), the launcher every 45 (54).
     weapons: [w({
       id: "navgun",
       cls: "navgun",
       dmg: 35,
-      reload: 2,
-      range: 5.5,
+      reload: 1.66,
+      range: 7,
       projectile: "shell",
       speed: 420,
       targets: ["ground", "ship"],
       turret: true,
-      muzzleOffset: 14,
+      muzzleOffset: 11.9125,
       splash: 8,
       sound: "cannon"
     }), w({
       id: "aam",
       cls: "aa",
       dmg: 40,
-      reload: 1.8,
-      range: 5,
+      reload: 1.5,
+      range: 6.5,
       projectile: "missile",
       speed: 460,
       targets: ["air"],
       homing: true,
       turret: true,
-      muzzleOffset: 6,
+      muzzleOffset: 5.015625,
       bores: 2,
-      boreSpacing: 7,
+      boreSpacing: 6,
       sound: "missile"
     })],
     trail: "wake",
@@ -1443,11 +1753,12 @@ const DEFS = {
     power: -1,
     hp: 500,
     armor: "ship",
-    speed: 70,
+    speed: 100,
     turnRate: 2.8,
     vision: 8,
     radius: 20,
     transportCap: 8,
+    unloadTime: 2,
     // a ramp against a beach has more give than a hoist: a tenth more reach
     // to board it, collect with it, and come to the shore it unloads on
     cargoReach: 1.1,
@@ -1494,6 +1805,96 @@ const DEFS = {
     sprite: "u.engboat"
   },
   /**
+   * The fleet's repair ship — the fleet tanker that keeps a task group at
+   * sea, the Royal Fleet Auxiliary's Tide class: a long grey hull with the
+   * bridge right forward, replenishment rigs standing along the deck and a
+   * flight deck over the stern. The Repair Tower's aura afloat, as the
+   * Hercules is the tower's on tracks: it mends the hulls round it at
+   * `repairRange`, billed at the tower's rate (`REPAIR_TOWER_COST_FRAC`),
+   * and only what floats — ships, submarines and an amphibian while it
+   * swims (`repairAuraAccepts`); a tank on the beach beside it is the
+   * Hercules' and the tower's. One does not mend another; the tower and the
+   * Hercules mend it, as it mends neither. No gun, no sonar
+   * and an auxiliary's plate, so it sails behind the screen it keeps
+   * afloat; born with the emergency repair, as the Hercules is.
+   */
+  replship: {
+    id: "replship",
+    kind: "unit",
+    aliases: ["tide", "tidespring", "replenishment", "oiler", "tanker", "auxiliary"],
+    domain: "ship",
+    tier: 2,
+    ability: "emergencyRepair",
+    cost: 600,
+    buildTime: 30,
+    pop: 3,
+    power: -3,
+    hp: 1100,
+    armor: "ship",
+    speed: 68,
+    turnRate: 2,
+    vision: 9,
+    radius: 17,
+    // measured off the master at the ship's display scale (core/metrics.ts):
+    // 161 world px stem to stern on a beam of 34, over a tile, so two tiles
+    // of water abeam
+    body: { r: 17, len: 127 },
+    weapons: [],
+    repairRange: 7,
+    repairRate: 16,
+    repairTargets: 3,
+    trail: "wake",
+    sprite: "u.replship"
+  },
+  /**
+   * The fleet's eyes, as the Owl is the column's — an electronic
+   * intelligence ship on the lines of China's Type 815A (Dongdiao class): a
+   * long slim hull under a row of radomes, with the bridge forward and a
+   * helicopter deck aft. It sees the Owl's 16 tiles and sees them by radio
+   * (`radar`), so neither the night nor the rain shrinks the circle, a
+   * mountain or a city block hides nothing behind it, and a stealth
+   * aircraft shows inside `detect`. And it listens (`listen`, game/signals.ts):
+   * whatever of the enemy's fires within 26 tiles, and every radar of
+   * theirs transmitting there, is plotted in its side's fog for a few
+   * seconds. The circle alone a picket of Gunboats matches in daylight for
+   * about the same metal (four of them, 9 tiles each); the listening no
+   * number of them can, and it is what wants the ship near the fight, not
+   * parked behind it. That is the hull: the Sovereign's guns and the
+   * Kraken's missiles have something to fire at out to their reach, and
+   * past the edge of any sight, while it sails with them. Like every radar
+   * it goes short-sighted and deaf when its side's grid is short or an EMP
+   * takes it. No gun, no sonar and an
+   * auxiliary's plate; its beam is under a tile, so it follows a coast up a
+   * creek the escorts cannot. Level 2 of the naval yard; the AI never
+   * fields it.
+   */
+  intelship: {
+    id: "intelship",
+    kind: "unit",
+    aliases: ["sirius", "tianlangxing", "dongdiao", "elint", "spyship", "surveillance", "agi"],
+    domain: "ship",
+    tier: 2,
+    cost: 500,
+    buildTime: 28,
+    pop: 2,
+    power: -2,
+    hp: 700,
+    armor: "ship",
+    speed: 70,
+    turnRate: 2.2,
+    vision: 16,
+    radius: 13,
+    radar: true,
+    detect: 6,
+    listen: 26,
+    // measured off the master at the ship's display scale (core/metrics.ts):
+    // 141.2 world px stem to stern on a beam of 22.2, under a tile
+    body: { r: 11.1, len: 119 },
+    weapons: [],
+    trail: "wake",
+    sprite: "u.intelship"
+  },
+  /**
    * Level 3 of the naval yard. The Kraken shells the shore from under the
    * water — two cruise missiles every six seconds at ground targets only, no
    * torpedo, nothing to fight a ship with. They go up out of the six tubes
@@ -1526,7 +1927,7 @@ const DEFS = {
     power: -3,
     hp: 620,
     armor: "sub",
-    speed: 50,
+    speed: 55,
     turnRate: 2.4,
     vision: 6,
     sonar: 6,
@@ -1578,13 +1979,14 @@ const DEFS = {
     power: -2,
     hp: 450,
     armor: "sub",
-    speed: 62,
+    speed: 55,
     turnRate: 2.8,
     vision: 6,
     sonar: 5,
     radius: 12,
     underwater: true,
     transportCap: 4,
+    unloadTime: 5,
     requires: ["radar"],
     // more give than the landing craft's 1.1 (2026-09-27): a squad boards
     // from further up the beach, and the hold sets it down a tile further out
@@ -1594,25 +1996,30 @@ const DEFS = {
     sprite: "u.moray"
   },
   // ================================================================== AIR
+  /**
+   * The RQ-4 Global Hawk: a long slender straight wing, the bulbous nose
+   * over its satellite dish, one turbofan on its back and a V-tail. Unarmed.
+   */
   drone: {
     id: "drone",
     kind: "unit",
-    aliases: ["scout", "uav"],
+    aliases: ["scout", "uav", "globalhawk", "rq4"],
     domain: "air",
     tier: 1,
     remoteVision: true,
-    cost: 40,
+    cost: 70,
     buildTime: 4,
     pop: 1,
     power: -1,
-    hp: 90,
+    hp: 100,
     armor: "air",
     // a fixed wing: it cannot hover, so it loiters the way every other plane
     // does, circling the spot it was sent to
     speed: 130,
     turnRate: 3.2,
     vision: 12,
-    radius: 8,
+    radius: 9,
+    airframe: 36,
     altitude: 12,
     weapons: [],
     sprite: "u.drone"
@@ -1634,6 +2041,7 @@ const DEFS = {
     turnRate: 2.8,
     vision: 11,
     radius: 9,
+    airframe: 37,
     altitude: 14,
     rearmTime: 12,
     weapons: [w({
@@ -1670,18 +2078,21 @@ const DEFS = {
     buildTime: 20,
     pop: 2,
     power: -2,
-    hp: 300,
+    hp: 280,
     armor: "air",
     speed: 95,
     turnRate: 3.4,
     vision: 9,
     radius: 9,
+    airframe: 46,
     altitude: 11,
     hovers: true,
     lowFlying: true,
     rearmTime: 12,
     weapons: [w({
-      // a raider as much as a tank hunter: keeps some bite against soft targets
+      // a raider as much as a tank hunter: keeps some bite against soft
+      // targets. A guided missile like the Viper's, so point defence takes it
+      // (`interceptable`)
       id: "atgm",
       cls: "at",
       dmg: 75,
@@ -1690,13 +2101,15 @@ const DEFS = {
       projectile: "missile",
       speed: 300,
       targets: ["ground", "ship"],
-      mult: { light: 0.6, structure: 0.8 },
+      mult: { light: 0.6, structure: 0.5 },
       homing: true,
+      interceptable: true,
       ammo: 8,
       sound: "missile"
     })],
     sprite: "u.heli",
-    rotors: [{ x: 0, y: -2, scale: 1, phase: 0 }]
+    // two broad blades on a yoke, from its model (`dec.heli.rotor`)
+    rotors: [{ x: 0, y: -2.5, scale: 1, phase: 0, sprite: "dec.heli.rotor" }]
   },
   jet: {
     id: "jet",
@@ -1715,6 +2128,7 @@ const DEFS = {
     turnRate: 2.4,
     vision: 10,
     radius: 10,
+    airframe: 38,
     altitude: 14,
     rearmTime: 15,
     weapons: [w({
@@ -1754,6 +2168,7 @@ const DEFS = {
     turnRate: 2.2,
     vision: 11,
     radius: 10,
+    airframe: 44,
     altitude: 14,
     rearmTime: 15,
     weapons: [w({
@@ -1793,6 +2208,7 @@ const DEFS = {
     turnRate: 1.8,
     vision: 9,
     radius: 12,
+    airframe: 73,
     altitude: 16,
     rearmTime: 20,
     weapons: [w({
@@ -1835,16 +2251,19 @@ const DEFS = {
     turnRate: 3,
     vision: 8,
     radius: 11,
+    airframe: 44,
     altitude: 12,
     transportCap: 2,
+    unloadTime: 5,
     hovers: true,
     lowFlying: true,
     weapons: [],
     sprite: "u.theli",
-    // two in tandem, a step smaller, turning out of step
+    // two in tandem, a step smaller, three blades each (`dec.theli.rotor`,
+    // from its model), turning against each other as a tandem's do
     rotors: [
-      { x: 0, y: -6, scale: 0.9, phase: 0 },
-      { x: 0, y: 6, scale: 0.9, phase: Math.PI / 4 }
+      { x: 0, y: -8.6, scale: 0.9, phase: 0, sprite: "dec.theli.rotor" },
+      { x: 0, y: 7.6, scale: 0.9, phase: Math.PI / 3, spin: -1, sprite: "dec.theli.rotor" }
     ]
   },
   c47: {
@@ -1859,14 +2278,16 @@ const DEFS = {
     power: -3,
     hp: 720,
     armor: "air",
-    speed: 120,
+    speed: 105,
     turnRate: 1.9,
     vision: 9,
     radius: 15,
+    airframe: 101,
     altitude: 16,
     transportCap: 4,
     transportMaxWeight: 2,
     landsForCargo: true,
+    unloadTime: 7,
     weapons: [],
     sprite: "u.c47"
   },
@@ -1887,6 +2308,7 @@ const DEFS = {
     turnRate: 1.6,
     vision: 10,
     radius: 12,
+    airframe: 78,
     altitude: 16,
     requires: ["radar"],
     rearmTime: 25,
@@ -1943,6 +2365,7 @@ const DEFS = {
     turnRate: 2,
     vision: 9,
     radius: 11,
+    airframe: 68,
     altitude: 16,
     stealth: 4,
     requires: ["radar"],
@@ -1986,7 +2409,7 @@ const DEFS = {
     kind: "unit",
     aliases: ["asw", "aswheli"],
     domain: "air",
-    tier: 3,
+    tier: 2,
     cost: 700,
     buildTime: 34,
     pop: 2,
@@ -2000,13 +2423,13 @@ const DEFS = {
     vision: 9,
     sonar: 10,
     radius: 10,
+    airframe: 39,
     altitude: 11,
     hovers: true,
     lowFlying: true,
-    requires: ["radar"],
     rearmTime: 15,
     weapons: [w({
-      // two torpedoes, a Seahawk's, then home for more (`ammo`)
+      // six torpedoes, then home for more (`ammo`)
       id: "airtorpedo",
       cls: "torpedo",
       dmg: 140,
@@ -2017,31 +2440,94 @@ const DEFS = {
       targets: ["ship", "sub"],
       mult: { ship: 0.9, sub: 1.8 },
       homing: true,
-      ammo: 2,
+      ammo: 6,
       sound: "torpedo"
     })],
     sprite: "u.cormorant",
-    rotors: [{ x: 0, y: -2, scale: 1, phase: 0 }]
+    // four blades on the head's four lugs, from its model (`dec.cormorant.rotor`)
+    rotors: [{ x: 0, y: -3.5, scale: 1, phase: 0, sprite: "dec.cormorant.rotor" }]
+  },
+  /**
+   * Air Force One: the VC-25B, the 747-8 that carries a head of state, and
+   * the airborne command post a nuclear war is planned around — Continuity
+   * of Government, the node after the Nuclear Program that opens it.
+   *
+   * What it is bought for is the field command it carries (`commandAura`):
+   * its side's units within eight tiles fight under it, three tenths harder
+   * and a tenth faster, a share of the Advanced HQ's bonus that never stacks
+   * with it. The bonus is where the army is, so the aircraft goes with the
+   * army and into the reach of what shoots aircraft; parked in a corner it
+   * is 3000 metal doing nothing.
+   *
+   * And it holds its side's command while it flies (`holdsCommand`): its
+   * orders get through a pulse that holds every headquarters, since a pulse
+   * never reaches the air (`linkDown`), and when the last headquarters falls
+   * its survivors stay off the enemy's map (`hqContactsFor`) — but then it
+   * is the transmitter, and the enemy sees where it flies. It does not keep
+   * a seat in the war by itself: a side with nothing left that can rebuild
+   * falls as it would have (`canRebuild`), since nothing it has could ever
+   * make an engineer again. It holds no ground, pays for no production slots
+   * and builds nothing.
+   *
+   * It does not rely on the grid: it draws no power (`power: 0`), so a
+   * brownout neither weighs on it nor slows it (`ownCruise`), and with the
+   * plants below gone it flies on at its full speed; nor is it a circuit a
+   * pulse reaches (`empSusceptible`).
+   *
+   * Unarmed, and born with the self-protection suite (`selfProtection`):
+   * two flares a cast, no research. One a faction in the field (`limit`); a
+   * second ordered is built and waits at the door, paid for, until the
+   * first is down. Dear and slow, and a big target: a fighter sweep that
+   * finds it brings it down, which is what an escort is for.
+   */
+  airforceone: {
+    id: "airforceone",
+    kind: "unit",
+    aliases: ["af1", "vc25", "vc25b", "commandplane"],
+    domain: "air",
+    tier: 3,
+    ability: "selfProtection",
+    cost: 3e3,
+    buildTime: 120,
+    pop: 6,
+    power: 0,
+    hp: 2400,
+    armor: "air",
+    speed: 80,
+    turnRate: 1,
+    vision: 10,
+    radius: 18,
+    airframe: 132,
+    altitude: 18,
+    limit: 1,
+    holdsCommand: true,
+    commandAura: { range: 8, dmg: 1.3, speed: 1.1 },
+    requires: ["radar", "continuityOfGovernment"],
+    weapons: [],
+    sprite: "u.airforceone"
   },
   /**
    * The nuclear warhead in flight. Not built at any factory: a silo or a
    * Kraken launches one, and from then on it is an aircraft with no
    * gun and no orders, flying a straight line at the point it was sent to:
-   * a slow launch, cruise, then a faster terminal approach
-   * (`Game.tickWarhead`, `warheadTravel`). Two things may shoot it down: a *veteran* — a unit
+   * a climb straight up out of its launcher, a slow start, cruise, then a
+   * faster terminal approach (`Game.tickWarhead`, `flightClock`,
+   * `warheadTravel`). Two things may shoot it down: a *veteran* — a unit
    * of rank 2 or better whose weapons reach the sky (`canEngage` in
    * combat.ts, `WARHEAD_MIN_RANK`) — and the SAM Site, the one emplacement a
    * def flag clears for the job (`antiWarhead`). A green unit and every other
    * building cannot lock on to it, fire at it or scratch it with a stray
    * burst. The hit points are the balance among those who can: one veteran
-   * Hawk under its path is not enough and a row of them is, and the same goes
+   * Carapace under its path is not enough and a row of them is, and the same goes
    * for a pair of SAM Sites under the line versus a cluster over the target
    * (nuke.test.ts pins all of it). They move with the SAM Site's damage —
    * raise its missile and this goes up in step, or one site alone gets the
    * vote the pair was meant to have.
    * Its `requires` is what every launcher needs to fabricate or fire one.
    * Its motor burns under the nozzle the whole way, drawn for every warhead
-   * that flies rather than worn as a decal (`render/rocketMotor.ts`).
+   * that flies rather than worn as a decal (`render/rocketMotor.ts`). It
+   * casts no shadow: it flies far above every airframe, too high to throw
+   * one on the field.
    */
   warhead: {
     id: "warhead",
@@ -2062,7 +2548,8 @@ const DEFS = {
     altitude: 36,
     weapons: [],
     requires: ["radar", "reactor", "nuclearProgram"],
-    sprite: "u.warhead"
+    sprite: "u.warhead",
+    shadow: false
   },
   /**
    * The other thing a silo or a Kraken may put in the shaft: an
@@ -2078,7 +2565,7 @@ const DEFS = {
    * radar, and is the one a player who wants the base rather than the
    * ground it stood on reaches for. `cost` and `buildTime` are its own:
    * the nuclear warhead's are the launcher's (`warheadCost` in
-   * game/warheads.ts).
+   * game/warheads.ts). No shadow, as the nuclear warhead casts none.
    */
   emp: {
     id: "emp",
@@ -2100,7 +2587,8 @@ const DEFS = {
     weapons: [],
     requires: ["radar"],
     emp: { radius: 7, seconds: 12 },
-    sprite: "u.emp"
+    sprite: "u.emp",
+    shadow: false
   },
   /**
    * The Wraith's nuclear bomb (2026-09-27): a free-fall weapon, not a missile
@@ -2167,7 +2655,7 @@ const DEFS = {
     cost: 2500,
     buildTime: 60,
     pop: 0,
-    hp: 4e3,
+    hp: 5e3,
     armor: "structure",
     speed: 0,
     turnRate: 0,
@@ -2176,30 +2664,61 @@ const DEFS = {
     fw: 4,
     fh: 3,
     weapons: [w({
+      // A twin missile launcher on the ADATS pattern (`aa`, so the sky comes
+      // first, the Humvee's rule), firing a heavy missile slowly: one
+      // takes a Vulture, a Wraith or a Bison through its front armour, three
+      // a Mammoth, so a flight sent at the command post is cut down between
+      // its sticks and the army of a side that is ahead pays at the door. A
+      // missile is a missile on a hull too (×1 on every armour, a tenth on a
+      // structure), and a Wolf takes a whole one: the slow reload is what a
+      // wave of cheap hulls beats, so the roof alone falls to the fourteen
+      // Wolves the best all-in rush has at its fifth minute
+      // (`server/defense-balance.test.ts`). It reaches a little over a third
+      // of the ground ring the headquarters holds (`ringReach`, `weaponRange`):
+      // the roof covers the ground at its walls and, where the ring is wide,
+      // past a tank gun's reach, less on a crowded map, and never past
+      // `range`, which is also its reach where the ring is no rule of the
+      // match.
+      // Point defence shoots its missiles down
+      // (`interceptable`): a Sentinel with the column, or an Interrupter its
+      // engineers stand, is the answer to the roof. Its radar sees
+      // a stealth aircraft as the Radar Station does (`detect`, the sky only:
+      // `detectReach`), and a Veil blinds it the same way (`canSee`). The
+      // missiles leave the four tubes in turn, the sides alternating, where
+      // the model has their mouths (`muzzleHeight` over the ring)
       id: "hqgun",
-      cls: "mg",
-      dmg: 11,
-      reload: 0.14,
-      range: 7,
-      projectile: "bullet",
-      speed: 520,
+      cls: "aa",
+      dmg: 800,
+      reload: 4,
+      range: 10,
+      ringReach: 0.35,
+      projectile: "missile",
+      speed: 460,
       targets: ["ground", "ship", "air"],
-      mult: { medium: 0.9, heavy: 0.5, air: 0.8, ship: 0.7, structure: 0.3 },
+      mult: { light: 1, medium: 1, heavy: 1, structure: 0.1, ship: 1, air: 1 },
       turret: true,
-      muzzleOffset: 35,
-      bores: 2,
-      boreSpacing: 5.7,
-      sound: "mg"
+      homing: true,
+      interceptable: true,
+      sound: "missile",
+      muzzlePoints: [
+        { forward: 14.63, lateral: -10.44 },
+        { forward: 14.63, lateral: 10.44 },
+        { forward: 14.63, lateral: -6.44 },
+        { forward: 14.63, lateral: 6.44 }
+      ]
     })],
     produces: ["engineer"],
     power: 10,
     metalRate: 0.5,
+    detect: 8,
     upgradesTo: "hq2",
     upgradeCost: 15e3,
     upgradeTime: 180,
     sprite: "u.hq",
     turretSprite: "tur.hq",
-    turretMounts: [{ x: 26, y: -36 }]
+    muzzleHeight: 22.73,
+    turretMounts: [{ x: 28, y: -27 }],
+    watchLight: HQ_WATCH_LIGHT
   },
   hq2: {
     id: "hq2",
@@ -2211,7 +2730,7 @@ const DEFS = {
     cost: 17500,
     buildTime: 240,
     pop: 0,
-    hp: 6e3,
+    hp: 7500,
     armor: "structure",
     speed: 0,
     turnRate: 0,
@@ -2220,30 +2739,54 @@ const DEFS = {
     fw: 4,
     fh: 3,
     weapons: [w({
+      // the level-one launcher an eighth harder, from its eight tubes in
+      // turn: the front row's then the back row's, the sides alternating
       id: "hqgun",
-      cls: "mg",
-      dmg: 19.25,
-      reload: 0.14,
-      range: 7,
-      projectile: "bullet",
-      speed: 520,
+      cls: "aa",
+      dmg: 900,
+      reload: 4,
+      range: 10,
+      ringReach: 0.35,
+      projectile: "missile",
+      speed: 460,
       targets: ["ground", "ship", "air"],
-      mult: { medium: 0.9, heavy: 0.5, air: 0.8, ship: 0.7, structure: 0.3 },
+      mult: { light: 1, medium: 1, heavy: 1, structure: 0.1, ship: 1, air: 1 },
       turret: true,
-      muzzleOffset: 45,
-      bores: 2,
-      boreSpacing: 8.4,
-      sound: "mg"
+      homing: true,
+      interceptable: true,
+      sound: "missile",
+      muzzlePoints: [
+        { forward: 15.27, lateral: -12.81 },
+        { forward: 15.27, lateral: 12.81 },
+        { forward: 15.27, lateral: -8.03 },
+        { forward: 15.27, lateral: 8.03 },
+        { forward: 10.56, lateral: -12.81 },
+        { forward: 10.56, lateral: 12.81 },
+        { forward: 10.56, lateral: -8.03 },
+        { forward: 10.56, lateral: 8.03 }
+      ]
     })],
     produces: ["engineer"],
     power: 10,
     metalRate: 0.5,
+    detect: 8,
     requires: ["radar"],
     sound: "bld-hq",
     sprite: "u.hq2",
     turretSprite: "tur.hq2",
-    turretMounts: [{ x: 26, y: -36 }]
+    muzzleHeight: 20.16,
+    turretMounts: [{ x: 31.6, y: -26.9 }],
+    watchLight: HQ_WATCH_LIGHT
   },
+  /**
+   * The mining line is 1.4 / 3.4 / 8 metal a second for 120, then 190 and
+   * 500 more: each step pays itself back a little slower than the one before
+   * (86, 95 and 109 seconds), so the second level is a fair place to stop and
+   * the third is bought for the deposits a side is sure of. It was 3.0 at the
+   * second level, the slowest step of the three (119 s, against 100 s for the
+   * one after it), and with nothing gating the third, players either stayed at
+   * the first level or went straight through the second.
+   */
   extractor: {
     id: "extractor",
     kind: "building",
@@ -2287,7 +2830,7 @@ const DEFS = {
     fw: 2,
     fh: 2,
     weapons: [],
-    metalRate: 3,
+    metalRate: 3.4,
     needsDeposit: true,
     power: -8,
     upgradesTo: "extractor3",
@@ -2385,7 +2928,7 @@ const DEFS = {
     fw: 2,
     fh: 2,
     weapons: [],
-    metalRate: 3,
+    metalRate: 3.4,
     needsDeposit: true,
     offshore: true,
     power: -8,
@@ -2421,12 +2964,16 @@ const DEFS = {
     sound: "bld-extractor3"
   },
   /**
-   * The plant line is 20 / 50 / 150: each level a shade dearer per unit of
-   * power than a fresh plant (7, 8 and 7.3 metal a point), so an upgrade is
-   * bought for the ground it gives back and the fewer targets it leaves,
-   * never because it is the cheaper power. It was 20 / 60 / 210, and the
-   * core at 5.2 a point was the best bargain on the map: every base went
-   * there and the Reactor was never built for its output.
+   * The plant line is 20 / 55 / 150: each upgrade a shade dearer per unit of
+   * power than a fresh plant (7.4 metal a point for either step, against 7
+   * new), so an upgrade is bought for the ground it gives back and the fewer
+   * targets it leaves, never because it is the cheaper power. The premium is
+   * priced on the step a player is choosing, not on the level's whole price:
+   * at 20 / 50 / 150 the second step cost 8.7 a point and the third nothing
+   * over a fresh plant, so bases stayed at the first level or went straight
+   * through the second. Before that it was 20 / 60 / 210, and the core at
+   * 5.2 a point was the best bargain on the map: every base went there and
+   * the Reactor was never built for its output.
    */
   power: {
     id: "power",
@@ -2469,7 +3016,7 @@ const DEFS = {
     fw: 2,
     fh: 2,
     weapons: [],
-    power: 50,
+    power: 55,
     upgradesTo: "power3",
     upgradeCost: 700,
     upgradeTime: 36,
@@ -2583,7 +3130,7 @@ const DEFS = {
     weapons: [],
     power: -20,
     requires: ["radar"],
-    produces: ["engineer", "buggy", "ltank", "flak", "mbt", "td", "sam", "arty", "drake", "gator", "htank", "radarcar", "hercules", "mlrs", "salamander", "bulwark", "scorpion"],
+    produces: ["engineer", "buggy", "ltank", "flak", "mbt", "td", "sam", "arty", "drake", "gator", "htank", "radarcar", "hercules", "mlrs", "salamander", "bulwark", "sentinel", "scorpion"],
     sprite: "u.factory3",
     sound: "bld-extractor2"
   },
@@ -2632,7 +3179,7 @@ const DEFS = {
     fh: 4,
     weapons: [],
     power: -12,
-    produces: ["drone", "heli", "theli", "fighter", "jet", "mjet", "bomber", "c47", "gunship", "hornet"],
+    produces: ["drone", "heli", "theli", "fighter", "jet", "mjet", "bomber", "c47", "cormorant", "hornet"],
     upgradesTo: "airbase3",
     upgradeCost: 950,
     upgradeTime: 48,
@@ -2659,7 +3206,7 @@ const DEFS = {
     weapons: [],
     power: -20,
     requires: ["radar"],
-    produces: ["drone", "heli", "theli", "fighter", "jet", "mjet", "bomber", "c47", "gunship", "hornet", "wraith", "cormorant"],
+    produces: ["drone", "heli", "theli", "fighter", "jet", "mjet", "bomber", "c47", "cormorant", "hornet", "gunship", "wraith", "airforceone"],
     sprite: "u.airbase3",
     sound: "bld-airbase"
   },
@@ -2707,7 +3254,7 @@ const DEFS = {
     fh: 3,
     weapons: [],
     power: -12,
-    produces: ["engboat", "gunboat", "mboat", "seatrans", "frigate", "sub", "gator"],
+    produces: ["engboat", "gunboat", "mboat", "seatrans", "frigate", "sub", "replship", "intelship", "gator"],
     upgradesTo: "navyard3",
     upgradeCost: 950,
     upgradeTime: 48,
@@ -2734,36 +3281,50 @@ const DEFS = {
     weapons: [],
     power: -20,
     requires: ["radar"],
-    produces: ["engboat", "gunboat", "mboat", "seatrans", "frigate", "sub", "gator", "btlship", "kraken", "moray", "carrier"],
+    produces: ["engboat", "gunboat", "mboat", "seatrans", "frigate", "sub", "replship", "intelship", "gator", "btlship", "kraken", "moray", "carrier"],
     sprite: "u.navyard3",
     sound: "unit-ship"
   },
   /**
-   * The MG Turret: a twin mount, and now firing like one.
+   * The MG Turret: a remote weapon station, one heavy machine gun turned
+   * by its own drives on a low steel mount, its muzzle measured off
+   * `tur.mg`'s model (`muzzleOffset`, `muzzleHeight`; a building is drawn
+   * 1:1, so the measurement is world px as it stands). Its cyclic rate was
+   * raised from 0.35 to 0.25 s, about a third more damage a second, because
+   * the pad wanted the help. It stops short of the Gatling it upgrades
+   * into, which fires fifteen rounds a second and has to stay worth the
+   * upgrade.
    *
-   * Both barrels were painted and only the middle of the gun ever shot, so
-   * `bores` alternates them — `boreSpacing` is measured off `tur.mg`'s own
-   * art, and a building is drawn 1:1 so that measurement is world px as it
-   * stands. The cyclic rate went up with it (0.35 → 0.25 s, about a third
-   * more damage a second): a gun feeding two barrels in turn is faster than
-   * one feeding a single barrel, and the pad wanted the help. It stops short
-   * of the Gatling it upgrades into, which fires fifteen rounds a second and
-   * has to stay worth the upgrade.
+   * Then lighter rounds, more of them, for the same damage a second
+   * (2026-11-14): a round every sixth tick, five a second, where 10 left
+   * every eighth. Damage and reload are both the 0.25 s gun's × 3/4, so the
+   * panel still reads 40/s and the 37.5 it delivers is what that gun
+   * delivered; `reload` sits under six ticks for the Gatling's reason, which
+   * is also why 0.25 fired every eighth tick, not every seventh and a half.
    *
    * It is a ground gun, and of the sky reaches only what flies low
    * (`lowFlying`: the helicopters and the Hornet), as every machine gun that
    * fires on the ground does (`weaponReaches`); a jet or a bomber is the AA
    * Turret's. Its `air` cell (the class row's 0.7) is what it does to those.
+   *
+   * It fires the `hmg` sound, the heavy gun's report, where the Buggy and the
+   * tanks' roof guns fire `mg`, the rifle-calibre crack: it is a
+   * .50-calibre gun, and the sound says so before the panel does.
    */
   mgturret: {
     id: "mgturret",
     kind: "building",
     domain: "none",
     tier: 1,
+    // A gun pad beats its price in units standing in front of it, since it
+    // cannot move or take ground (defense-balance.test.ts): 600 hp and a
+    // belt-fed heavy gun that does to medium armour what a machine gun does
+    // to light (×1.5), so one holds nearly three times its cost in Wolves —
+    // the floor under a newcomer's first minutes
     cost: 130,
     buildTime: 10,
     pop: 0,
-    hp: 400,
+    hp: 600,
     armor: "structure",
     speed: 0,
     turnRate: 0,
@@ -2775,26 +3336,26 @@ const DEFS = {
     weapons: [w({
       id: "turretmg",
       cls: "mg",
-      dmg: 10,
-      reload: 0.25,
+      dmg: 7.5,
+      reload: 0.1875,
       range: 5,
       projectile: "bullet",
       speed: 500,
       targets: ["ground", "ship"],
-      mult: { ship: 0.6, structure: 0.3 },
+      mult: { medium: 1.5, ship: 0.6, structure: 0.3 },
       turret: true,
-      muzzleOffset: 23.2,
-      bores: 2,
-      boreSpacing: 6.125,
-      sound: "mg"
+      muzzleOffset: 29.14,
+      sound: "hmg"
     })],
     upgradesTo: "gatling",
     upgradeCost: 200,
     upgradeTime: 16,
     sprite: "u.mgturret",
     turretSprite: "tur.mg",
+    muzzleHeight: 11.71,
     sound: "bld-cannonturret",
-    turretMounts: [{ x: 0, y: -2.5 }]
+    // the station's ring on its mount's pedestal, measured against the footprint's centre (`ground`)
+    turretMounts: [{ x: 0, y: -5.81 }]
   },
   /**
    * The Gatling Turret: a rotary gun, and firing like one. Its barrels spin
@@ -2824,10 +3385,14 @@ const DEFS = {
     domain: "none",
     tier: 2,
     upgradeOnly: true,
+    // 1000 hp: against a Wolf wave the pad dies before its barrels cook, so
+    // health is what the upgrade buys — one holds five Wolves or a Bison, a
+    // pair ten, the Cannon Turret's row at the same price (its pair nine), reaching the sky
+    // and the light hulls where the cannon reaches heavy plate
     cost: 330,
     buildTime: 26,
     pop: 0,
-    hp: 700,
+    hp: 1e3,
     armor: "structure",
     speed: 0,
     turnRate: 0,
@@ -2844,10 +3409,12 @@ const DEFS = {
       range: 6.5,
       projectile: "bullet",
       speed: 520,
+      // medium ×1.5 as the MG Turret it grows from: one holds half as much again
+      // as its price in Wolves, a pair the same, and heavy plate still breaks it
       targets: ["ground", "ship"],
-      mult: { medium: 0.9, heavy: 0.5, air: 0.8, ship: 0.7, structure: 0.3 },
+      mult: { medium: 1.5, heavy: 0.5, air: 0.8, ship: 0.7, structure: 0.3 },
       turret: true,
-      muzzleOffset: 25.15,
+      muzzleOffset: 26.29,
       spinUp: 0.5,
       spread: 20,
       heatLimit: 5,
@@ -2856,18 +3423,23 @@ const DEFS = {
     })],
     sprite: "u.gatling",
     turretSprite: "tur.gatling",
+    muzzleHeight: 12.29,
     sound: "bld-cannonturret",
-    turretMounts: [{ x: 0, y: -2.5 }]
+    // the station's ring on its mount's pedestal, measured against the footprint's centre (`ground`)
+    turretMounts: [{ x: 0, y: -5.81 }]
   },
   cannonturret: {
     id: "cannonturret",
     kind: "building",
     domain: "none",
     tier: 1,
+    // 1700 hp: the pad outlasts half as much again as its price in Wolves and
+    // three quarters again in Bisons, the armour it is built for
+    // (defense-balance.test.ts), as a gun that cannot move or take ground must
     cost: 320,
     buildTime: 18,
     pop: 0,
-    hp: 700,
+    hp: 1700,
     armor: "structure",
     speed: 0,
     turnRate: 0,
@@ -2889,7 +3461,7 @@ const DEFS = {
       mult: { heavy: 1.1, structure: 0.6, ship: 1 },
       turret: true,
       recoil: 1.8,
-      muzzleOffset: 27.6375,
+      muzzleOffset: 25.18,
       splash: 12,
       sound: "cannon"
     })],
@@ -2898,7 +3470,9 @@ const DEFS = {
     upgradeTime: 22,
     sprite: "u.cannonturret",
     turretSprite: "tur.cannon",
-    turretMounts: [{ x: 0, y: -2.5 }]
+    muzzleHeight: 3.48,
+    // the gunhouse's race on the floor of its pit in the deck, measured against the footprint's centre (`ground`)
+    turretMounts: [{ x: 0, y: -7.77 }]
   },
   cannonturret2: {
     id: "cannonturret2",
@@ -2906,10 +3480,12 @@ const DEFS = {
     domain: "none",
     tier: 2,
     upgradeOnly: true,
+    // 2500 hp, the step above the Cannon Turret's 1700: one holds three Bisons
+    // or a Mammoth, a pair seven Bisons (defense-balance.test.ts)
     cost: 660,
     buildTime: 40,
     pop: 0,
-    hp: 1500,
+    hp: 2500,
     armor: "structure",
     speed: 0,
     turnRate: 0,
@@ -2928,8 +3504,7 @@ const DEFS = {
       speed: 420,
       targets: ["ground", "ship"],
       mult: { heavy: 1.2, structure: 0.6, ship: 1.1 },
-      // Trunnions at y1296 of the 1120×2080 approval, tips at y13, bores
-      // 258.5 px apart; it is drawn in a 26×48 world-pixel frame.
+      // the barrels' mouths on the model, 3 world px either side of the bore line
       turret: true,
       recoil: 2.2,
       muzzleOffset: 29.6077,
@@ -2942,7 +3517,9 @@ const DEFS = {
     })],
     sprite: "u.cannonturret2",
     turretSprite: "tur.cannon2",
-    turretMounts: [{ x: 0, y: -2.5 }]
+    muzzleHeight: 4.29,
+    // the twin gunhouse's race on the floor of its pit in the deck, measured against the footprint's centre (`ground`)
+    turretMounts: [{ x: 0, y: -8.41 }]
   },
   /**
    * The Drake's weapon on a gun pad. It pours rather than fires — a glob of
@@ -3015,9 +3592,26 @@ const DEFS = {
     })],
     sprite: "u.flameturret",
     turretSprite: "tur.flameturret",
+    muzzleHeight: 4.57,
     sound: "bld-cannonturret",
     turretMounts: [{ x: 0, y: -2.5 }]
   },
+  /**
+   * The AA Turret: a quad autocannon, and firing like one. `tur.aa` is a
+   * round turret with a pod of two barrels either side, raised at the sky,
+   * and every round leaves one of them in turn (`muzzlePoints`, measured on
+   * the model: mouths 6.55 world px ahead of the pivot in plan and 19.05 over
+   * it, bores 8.1 and 6.2 px out), the sides alternating — outer left, outer
+   * right, inner left, inner right.
+   *
+   * Lighter rounds, more of them, and the same damage a second: a round every
+   * sixth tick (five a second, each barrel on the 0.8 s it used to fire the
+   * whole gun on) where one 36 left every 25th. Damage and reload are both
+   * the old ones × 6/25, so the panel still reads 45/s, and the 43.2 it
+   * delivers is what the old gun delivered — `reload` sits under six ticks
+   * because a cooldown runs out on the tick after it reaches nothing (the
+   * Gatling's reason), which is also why 0.8 fired every 25th, not 24th.
+   */
   aaturret: {
     id: "aaturret",
     kind: "building",
@@ -3038,29 +3632,37 @@ const DEFS = {
     weapons: [w({
       id: "aaflak",
       cls: "aa",
-      dmg: 36,
-      reload: 0.8,
+      dmg: 8.64,
+      reload: 0.192,
       range: 8,
       projectile: "flak",
       speed: 480,
       targets: ["air"],
       turret: true,
-      muzzleOffset: 25.3875,
-      sound: "flak"
+      sound: "flak",
+      // the bores' mouths on the model, outer pair 9.3 and inner 7.1 world px out
+      muzzlePoints: [
+        { forward: 10.22, lateral: -9.31 },
+        { forward: 10.22, lateral: 9.31 },
+        { forward: 10.22, lateral: -7.13 },
+        { forward: 10.22, lateral: 7.13 }
+      ]
     })],
     upgradesTo: "samsite",
     upgradeCost: 600,
     upgradeTime: 20,
     sprite: "u.aaturret",
     turretSprite: "tur.aa",
+    muzzleHeight: 20.35,
     sound: "bld-cannonturret",
-    turretMounts: [{ x: 0, y: -2.5 }]
+    // the ring on the tower's deck, 10.25 world px up (aaturret_parts.mount_y)
+    turretMounts: [{ x: 0, y: -7.25 }]
   },
   /**
    * The upgraded flak tower, and the one emplacement a nuclear warhead has to
    * answer to: `antiWarhead` lifts the rank gate that keeps every building
    * off one (`canEngageWarhead` in combat.ts), so a base that paid for its
-   * strategic air defence gets a vote on the strike without a veteran Hawk
+   * strategic air defence gets a vote on the strike without a veteran Carapace
    * standing under the path. Its damage is what sets the price of that vote —
    * see nuke.test.ts for how many sites it takes.
    */
@@ -3084,40 +3686,56 @@ const DEFS = {
     power: -6,
     antiWarhead: true,
     weapons: [w({
-      // no blast and a 2.35 s reload (2026-10-26; 29 px and 2.6 s before), the
-      // Hawk's reasons: a stacked flight is no reason for one missile to kill two
+      // no blast (2026-10-26; 29 px before), the Carapace's reason: a stacked
+      // flight is no reason for one missile to kill two. A light missile from
+      // the four rails in turn, one every 26 ticks: 100/s on the panel and
+      // 99.2 delivered, half as much again as a Carapace, so the pad a base
+      // paid 1000 for is not one truck's worth of launcher. The rate is as
+      // far as it goes: at 19 ticks three sites over the aim point stop a
+      // warhead (nuke.test.ts). docs/measurements/2026-11-17-air-defence.md
       id: "samsite",
       cls: "aa",
-      dmg: 170,
-      reload: 2.35,
+      dmg: 86,
+      reload: 0.86,
       range: 10,
       projectile: "missile",
       speed: 460,
       targets: ["air"],
       turret: true,
-      muzzleOffset: 19.95,
-      bores: 4,
-      boreSpacing: 3.6458,
       homing: true,
-      sound: "missile"
+      sound: "missile",
+      // the noses' tips on the model, two missiles a side raised 45°: outer
+      // pair 9.8 and inner 6.3 world px out, in turn as the AA Turret's bores
+      muzzlePoints: [
+        { forward: 12.2, lateral: -9.77 },
+        { forward: 12.2, lateral: 9.77 },
+        { forward: 12.2, lateral: -6.32 },
+        { forward: 12.2, lateral: 6.32 }
+      ]
     })],
     sprite: "u.samsite",
     turretSprite: "tur.samsite",
+    muzzleHeight: 18.18,
     sound: "bld-cannonturret",
-    turretMounts: [{ x: 0, y: -2.5 }]
+    turretMounts: [{ x: 0, y: -7.25 }]
   },
   /**
    * Point defence. It cannot shoot at anything on the ground: its rounds are
    * spent on incoming rockets and Viper missiles, one round per round shot
-   * down. A nuclear warhead is not its business at either tier — that is an
+   * down, and on the Scorpion's ballistic missiles, four a missile
+   * (`interceptRounds`), so one launcher's pair takes the whole magazine. A nuclear warhead is not its business at either tier — that is an
    * aircraft, and anti-air (a veteran, or a SAM Site) shoots it down or
    * nothing does.
-   * The magazine holds a Tempest salvo (6 rockets) with two to spare, so a
-   * barrage is absorbed whole, and the reload is what sets the duel: one
-   * launcher throws 6 rockets every 8s (0.75/s) and one tower replaces 1.33
-   * rounds a second, so a single Tempest never lands a rocket and a second
-   * one breaks through. Anything faster here makes the tower unanswerable; anything
-   * slower and one launcher grinds it down alone. See interceptor.test.ts.
+   * The magazine holds a Tempest pod (6 rockets) with two to spare, and the
+   * reload is what sets the duel against its ripple: both pods, twelve
+   * rockets inside two seconds, against eight rounds replaced at 1.33 a
+   * second, so the reloads in the ripple's flight take all but a rocket of
+   * it; after it the launcher throws a pod every thirty seconds, which the
+   * tower takes whole. The second level's twelve hold the whole ripple; two
+   * launchers' ripples fired together break either level, and ripples that
+   * arrive apart each meet a full magazine. Anything faster here makes the
+   * tower unanswerable; anything slower and one launcher grinds it down
+   * alone. See interceptor.test.ts.
    */
   interceptor: {
     id: "interceptor",
@@ -3140,12 +3758,13 @@ const DEFS = {
     interceptRange: 7,
     interceptMag: 8,
     interceptReload: 0.75,
-    interceptMuzzleOffset: 13.9,
+    interceptMuzzleOffset: 14.08,
     upgradesTo: "interceptor2",
     upgradeCost: 650,
     upgradeTime: 36,
     sprite: "u.interceptor",
     turretSprite: "tur.interceptor",
+    muzzleHeight: 16.15,
     sound: "bld-cannonturret",
     turretMounts: [{ x: 0, y: -2.5 }]
   },
@@ -3171,24 +3790,27 @@ const DEFS = {
     interceptRange: 9,
     interceptMag: 12,
     interceptReload: 0.75,
-    interceptMuzzleOffset: 13.2,
+    interceptMuzzleOffset: 13.42,
     sprite: "u.interceptor2",
     turretSprite: "tur.interceptor2",
+    muzzleHeight: 15.57,
     sound: "bld-cannonturret",
     turretMounts: [{ x: 0, y: -2.5 }]
   },
   /**
-   * The sandbag line: a tile of wall, and the cheapest hit points in the
-   * game. It stands across a chokepoint so a column has to go round it or
-   * shoot through it (`acquireTarget` puts it last on every gun's list, so
-   * an attacker grinds through it only when nothing else is in reach), and
-   * every tile laid beside another joins it — the sixteen joints are the
-   * sheet's frames, picked off the neighbours (`game/walls.ts`). It has no
-   * gun, draws no power (so a pulse leaves it standing), takes no
-   * production slot, is built on the ground its headquarters hold like any
-   * building, and comes down without a charge (`raze`). Structure armour:
-   * a shell or a bomb takes it apart, small arms barely scratch it, which
-   * is the point of stacking bags in front of a gun.
+   * The barrier (id `sandbag`): a tile of wall, wire-mesh baskets filled with
+   * earth, and the cheapest hit points in the game. It stands across a
+   * chokepoint so a column has to go round it or shoot through it
+   * (`acquireTarget` puts it last on every gun's list), and every tile laid
+   * beside another joins it — the sixteen joints are the sheet's frames,
+   * picked off the neighbours (`game/walls.ts`). It stops straight fire
+   * (`terrainShotHit`): a round from farther off strikes the barrier, so it
+   * soaks what was aimed at the gun behind it, while a gun on the tile
+   * beside it — the firing step — fires over. It has no gun, draws no power
+   * (so a pulse leaves it standing), takes no production slot, is built on
+   * the ground its headquarters hold like any building, and comes down
+   * without a charge (`raze`). Structure armour: a shell or a bomb takes it
+   * apart, small arms barely scratch it.
    */
   sandbag: {
     id: "sandbag",
@@ -3471,15 +4093,16 @@ function normalizeTerrainLayers(m) {
   }
 }
 const VANILLA_DECOR = {
-  pole: { fw: 1, fh: 1, sprite: "d.pole", color: [96, 78, 58], hp: 20, shadow: 6 },
+  /** a steel lattice power pylon, its four feet on the tile's corners */
+  pole: { fw: 1, fh: 1, sprite: "d.pole", color: [96, 78, 58], hp: 20, shadow: 14 },
   tower: { fw: 1, fh: 1, sprite: "d.tower", color: [76, 80, 86], hp: 90, shadow: 14 },
   /** a date palm: the one tree that stands on sand, an obstacle a tile wide; three drawings, mixed */
   palm: { fw: 1, fh: 1, sprite: "d.palm", color: [86, 120, 60], hp: 40, variants: 3, shadow: 9 },
-  /** a canvas field tent, sandbagged: the camp round a staging post */
+  /** a fabric shelter tent on an arched frame: the camp round a staging post */
   tent: { fw: 2, fh: 2, sprite: "d.tent", color: [128, 116, 84], hp: 90 },
-  /** an arched aircraft shelter of concrete: what an airfield keeps beside its strip */
+  /** a hardened aircraft shelter, a low concrete vault: what an airfield keeps beside its strip */
   hangar: { fw: 3, fh: 2, sprite: "d.hangar", color: [112, 108, 100], hp: 260 },
-  /** a concrete bunker, half buried, the firing slit facing south */
+  /** a field bunker of sand-filled barrier baskets, the firing slit facing south */
   bunker: { fw: 2, fh: 2, sprite: "d.bunker", color: [98, 94, 86], hp: 340 },
   /**
    * A cargo ship going down by the stern, the bow still up and the boxes
@@ -3501,19 +4124,25 @@ const VANILLA_DECOR = {
 const DECOR = { ...VANILLA_DECOR };
 const RETIRED_DECOR = ["derrick"];
 function rleEncode(a) {
-  const out = [];
+  if (pairs.length < a.length * 2) pairs = new Uint8Array(Math.max(a.length * 2, pairs.length * 2));
+  let n = 0;
   let i = 0;
   while (i < a.length) {
     const v = a[i];
     let run = 1;
     while (i + run < a.length && a[i + run] === v && run < 255) run++;
-    out.push(run, v);
+    pairs[n++] = run;
+    pairs[n++] = v;
     i += run;
   }
+  return base64Of(pairs.subarray(0, n));
+}
+let pairs = new Uint8Array(0);
+const nodeBuffer = globalThis.Buffer;
+function base64Of(bytes) {
+  if (nodeBuffer) return nodeBuffer.from(bytes.buffer, bytes.byteOffset, bytes.length).toString("base64");
   let s = "";
-  for (let k = 0; k < out.length; k += 4096) {
-    s += String.fromCharCode(...out.slice(k, k + 4096));
-  }
+  for (let k = 0; k < bytes.length; k += 4096) s += String.fromCharCode.apply(null, bytes.subarray(k, k + 4096));
   return btoa(s);
 }
 function rleDecode(s, len) {
@@ -3834,7 +4463,8 @@ function isRecord(v) {
 const MAP_REGISTRY_REPO = "steel-tide/maps";
 const MAP_REGISTRY_WEB = `https://github.com/${MAP_REGISTRY_REPO}`;
 const MAP_REGISTRY_URL = `https://raw.githubusercontent.com/${MAP_REGISTRY_REPO}/main/index.json`;
-const MAP_CATALOG_URL = `https://raw.githubusercontent.com/${MAP_REGISTRY_REPO}/main/catalog.json`;
+const MAP_MIRROR_ROOT = "https://registry.steelti.de/maps/";
+const MAP_CATALOG_URL = `${MAP_MIRROR_ROOT}catalog.json`;
 const MAP_REGISTRY_DIR = "maps";
 const MAP_THUMB_DIR = "thumbs";
 const MAP_REGISTRY_RELEASE = "registry";
@@ -3846,7 +4476,7 @@ function mapCountUrl(slug) {
   return `${MAP_REGISTRY_WEB}/releases/download/${MAP_REGISTRY_RELEASE}/${slug}${CUSTOM_MAP_EXT}`;
 }
 function mapThumbUrl(slug, hash) {
-  return `https://raw.githubusercontent.com/${MAP_REGISTRY_REPO}/main/${MAP_THUMB_DIR}/${slug}/${hash}.json`;
+  return `${MAP_MIRROR_ROOT}${MAP_THUMB_DIR}/${slug}/${hash}.json`;
 }
 function mapPageUrl(slug) {
   return `${MAP_REGISTRY_WEB}/blob/main/${MAP_REGISTRY_DIR}/${slug}${CUSTOM_MAP_EXT}`;

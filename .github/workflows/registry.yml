@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
   schedule:
-    # nightly: the download counts into the index
+    # nightly: the download counts into the catalogue on the mirror
     - cron: '17 4 * * *'
   workflow_dispatch:
 
@@ -22,8 +22,8 @@ jobs:
       - run: node tools/add-installs.test.mjs
 
   index:
-    # the release and the index are rebuilt from what is on main, and the index committed back
-    # and whatever the check says: an author's update reaches main unread, and one that does not pass is
+    # the release and the catalogue are rebuilt from what is on main and published on the mirror,
+    # never committed: nothing but a map changes the repository. Whatever the check says: an author's update reaches main unread, and one that does not pass is
     # left out of the index by the build, not everybody's map with it
     if: ${{ !cancelled() && github.event_name != 'pull_request' }}
     needs: check
@@ -54,6 +54,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: the catalogue on the mirror, whose counts stand if the new ones cannot be had
+        run: curl -fsS --retry 3 -o catalog.json https://registry.steelti.de/maps/catalog.json || rm -f catalog.json
       - name: sync the release the maps are counted on
         run: node tools/sync-release.mjs --out .counts.json
       - name: add the installs the account service counted
@@ -62,19 +64,8 @@ jobs:
       - run: node tools/build-index.mjs --counts .counts.json
       - name: put the catalogue and the index on the release too
         run: gh release upload registry index.json catalog.json --clobber
-      - name: commit the catalogue, the thumbnails and index.json
-        run: |
-          git add index.json catalog.json thumbs/
-          if git diff --cached --quiet; then
-            echo "the catalogue is current"
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "index: rebuild catalogue and thumbnails [skip ci]"
-          git push || { git pull --rebase && git push; }
       - name: copy what the game reads onto the mirror
-        if: env.RCLONE_CONFIG_R2_ACCESS_KEY_ID != ''
+        # the one place the catalogue is: without the key, the run fails rather than skip it
         # copy, never sync: a thumbnail an older catalogue names stays served.
         # The catalogue goes last, when everything it names is there.
         run: |

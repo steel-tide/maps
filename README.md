@@ -47,27 +47,35 @@ history. The index builder also recognizes old slugs in cached counts.
 
 ## Download counts
 
-There is no database. Every map is attached as an asset to the rolling
-[`registry` release](../../releases/tag/registry), GitHub counts downloads of
-release assets, and the game fetches a map's asset URL when a player takes
-it. `tools/sync-release.mjs` keeps the release in step with `maps/` (a new
-file is uploaded, a changed one replaced with its count carried, a removed one
-taken down) and `tools/build-index.mjs` bakes the counts into `catalog.json`
-and `index.json`, nightly and on every push. The release is not for people: the game reads the
-file from `main`.
+The game counts a map taken with Steel Tide's account service. Games from before
+December 2026 fetch the map's asset on the rolling
+[`registry` release](../../releases/tag/registry) instead, and GitHub counts
+downloads of release assets. `tools/sync-release.mjs` keeps the release in step
+with `maps/` (a new file is uploaded, a changed one replaced with its count
+carried, a removed one taken down) and `tools/build-index.mjs` bakes both counts
+into `catalog.json` and `index.json`, nightly and on every push. The release is
+not for people: the game reads the maps and their list from
+`https://registry.steelti.de/maps/`.
 
 ## What is here
 
 | Path | What |
 | --- | --- |
 | `maps/<slug>.steel-tide-map` | one map each |
-| `catalog.json` | what the game lists: name, description and their translations, size, seats, author, downloads and the name of its thumbnail per map; generated, never edited by hand |
-| `thumbs/<slug>/<hash>.json` | a map's thumbnail (its terrain at up to 64 cells a side, spawns and deposits), named by its content's hash and fetched only when its card is drawn; generated |
-| `index.json` | every entry with its thumbnail inline, in one file, for released games that read it; generated |
 | `tools/check.mjs` | validate one map or all of them |
-| `tools/build-index.mjs` | rebuild `catalog.json`, `thumbs/` and `index.json` (CI does this on `main`) |
+| `tools/build-index.mjs` | build `catalog.json`, `thumbs/` and `index.json` (below) |
 | `tools/sync-release.mjs` | the release the maps are counted on (CI) |
 | `tools/steel-tide-map.mjs` | the game's own map code: the parser, the check, the index entry and its thumbnail, bundled from the game repository; do not edit here |
+
+On every push to `main`, and nightly for the counts, CI builds three files from
+`maps/` and publishes them at `https://registry.steelti.de/maps/`, the only place
+they are. Git ignores them, so nothing but a map changes this repository:
+
+| Built | What |
+| --- | --- |
+| `catalog.json` | what the game lists: name, description and their translations, size, seats, author, downloads and the name of its thumbnail per map |
+| `thumbs/<slug>/<hash>.json` | a map's thumbnail (its terrain at up to 64 cells a side, spawns and deposits), named by its content's hash and fetched only when its card is drawn |
+| `index.json` | every entry with its thumbnail inline, in one file, for released games that read it |
 
 ## The file
 

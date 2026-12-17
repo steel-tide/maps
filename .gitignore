@@ -1,3 +1,6 @@
 node_modules/
 .counts.json
 .DS_Store
+catalog.json
+index.json
+thumbs/
