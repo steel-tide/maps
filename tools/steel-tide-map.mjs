@@ -22,9 +22,10 @@ var Terrain = /* @__PURE__ */ ((Terrain2) => {
   Terrain2[Terrain2["Shallows"] = 17] = "Shallows";
   Terrain2[Terrain2["Ice"] = 18] = "Ice";
   Terrain2[Terrain2["Bridge"] = 19] = "Bridge";
+  Terrain2[Terrain2["Void"] = 20] = "Void";
   return Terrain2;
 })(Terrain || {});
-const TERRAIN_KINDS = 20;
+const TERRAIN_KINDS = 21;
 ({
   /** open pasture — the generator's old, and still most common, ground */
   meadow: { ground: Terrain.Grass, shore: Terrain.Sand, hollow: Terrain.Mud, height: Terrain.Mountain },
@@ -38,6 +39,22 @@ const TERRAIN_KINDS = 20;
   fen: { ground: Terrain.Grass, shore: Terrain.Marsh, hollow: Terrain.Marsh, height: Terrain.Mountain },
   /** ash flats over old flows, scree at the water and lava in the peaks */
   ashland: { ground: Terrain.Sand, shore: Terrain.Rubble, hollow: Terrain.Rubble, height: Terrain.Lava }
+});
+const CLIMATES = {
+  heartland: { nameKey: "climate.heartland", water: 0.16, mountain: 0.965, biomes: ["boreal", "meadow"] },
+  taiga: { nameKey: "climate.taiga", water: 0.18, mountain: 0.955, biomes: ["tundra", "boreal"] },
+  badlands: { nameKey: "climate.badlands", water: 0.1, mountain: 0.9, biomes: ["dunes", "meadow"] },
+  // low mountains for its climate, because on the ash half those peaks are
+  // the lava fields that make it one
+  ashlands: { nameKey: "climate.ashlands", water: 0.14, mountain: 0.88, biomes: ["ashland", "meadow"] },
+  coastland: { nameKey: "climate.coastland", water: 0.32, mountain: 0.96, biomes: ["boreal", "meadow", "dunes"] },
+  fenlands: { nameKey: "climate.fenlands", water: 0.3, mountain: 0.97, biomes: ["fen", "meadow"] },
+  frozenSea: { nameKey: "climate.frozenSea", water: 0.48, mountain: 0.955, biomes: ["tundra", "boreal"] },
+  archipelago: { nameKey: "climate.archipelago", water: 0.55, mountain: 0.96, biomes: ["meadow", "dunes"] }
+};
+const CLIMATE_IDS = Object.keys(CLIMATES);
+({
+  climate: [void 0, ...CLIMATE_IDS]
 });
 const ARMOR_MATRIX = {
   // rapid-fire small arms: shred soft skins, full weight on medium armour,
@@ -1287,10 +1304,13 @@ const DEFS = {
     power: -1,
     hp: 260,
     armor: "ship",
+    // fires on a plain move order too (since 2026-12-19): a boat that harasses
+    // has to shoot while it runs
     speed: 100,
     turnRate: 3.4,
     vision: 9,
     radius: 9,
+    fireOnMove: true,
     body: { r: 6.1, len: 20.7 },
     weapons: [w({
       // the 30 mm reaches aircraft too, at a quarter (since 2026-09-27), and
@@ -1332,6 +1352,8 @@ const DEFS = {
    * Damage Control (Anvil's Damage Control Parties) since 2026-11-14, in
    * the retired Orca's place: a pack that wins a missile exchange can mend
    * its hulls for the next one.
+   *
+   * Fires on a plain move order since 2026-12-19, as the Gunboat does.
    */
   mboat: {
     id: "mboat",
@@ -1350,6 +1372,7 @@ const DEFS = {
     turnRate: 3,
     vision: 9,
     radius: 10,
+    fireOnMove: true,
     body: { r: 8.6, len: 27.3 },
     weapons: [w({
       id: "ashm",
@@ -1386,6 +1409,13 @@ const DEFS = {
    * under a Scorpion needs four, or the launcher dead.
    * The rounds go up from the deck; the gun's ring stays on its own target
    * (`pdTrainsTurret`).
+   *
+   * An escort, and never the whole fleet (2026-12-19): it draws four
+   * population (three before), so at a full cap the hulls that beat it at
+   * equal metal beat it too; its missiles do 56 (80 before), so a massed wing
+   * of Albatrosses gets through; and no rank lets it fire on a warhead
+   * (`antiWarhead: false`), since a ring of a dozen veterans closed an island
+   * to one. docs/measurements/2026-12-19-massed-aegis.md
    */
   frigate: {
     id: "frigate",
@@ -1396,8 +1426,8 @@ const DEFS = {
     ability: "damageControl",
     cost: 700,
     buildTime: 34,
-    pop: 3,
-    power: -3,
+    pop: 4,
+    power: -4,
     hp: 900,
     armor: "ship",
     speed: 72,
@@ -1409,6 +1439,7 @@ const DEFS = {
     interceptMag: 1,
     interceptReload: 3,
     interceptMuzzleOffset: 12,
+    antiWarhead: false,
     // measured at the ship's display scale (core/metrics.ts): a beam of 46.2
     // world px, over a tile, so it needs two tiles of water abeam
     body: { r: 23.1, len: 74.25 },
@@ -1441,7 +1472,7 @@ const DEFS = {
         // front of five helicopters sank three frigates that way
         id: "navsam",
         cls: "aa",
-        dmg: 80,
+        dmg: 56,
         reload: 1.8,
         range: 8.5,
         projectile: "missile",
@@ -1997,8 +2028,9 @@ const DEFS = {
   },
   // ================================================================== AIR
   /**
-   * The RQ-4 Global Hawk: a long slender straight wing, the bulbous nose
-   * over its satellite dish, one turbofan on its back and a V-tail. Unarmed.
+   * A jet reconnaissance drone, the MQ-20 Avenger: a long slender wing, a
+   * bulbous nose over its satellite dish, one turbofan on its back and a
+   * V-tail. Unarmed.
    */
   drone: {
     id: "drone",
@@ -2512,12 +2544,13 @@ const DEFS = {
    * gun and no orders, flying a straight line at the point it was sent to:
    * a climb straight up out of its launcher, a slow start, cruise, then a
    * faster terminal approach (`Game.tickWarhead`, `flightClock`,
-   * `warheadTravel`). Two things may shoot it down: a *veteran* — a unit
-   * of rank 2 or better whose weapons reach the sky (`canEngage` in
+   * `warheadTravel`). Two things may shoot it down: an *elite* — a unit
+   * of the top rank whose weapons reach the sky (`canEngage` in
    * combat.ts, `WARHEAD_MIN_RANK`) — and the SAM Site, the one emplacement a
-   * def flag clears for the job (`antiWarhead`). A green unit and every other
+   * def flag clears for the job (`antiWarhead`; the Aegis's, set to false,
+   * bars it at any rank). A lesser unit and every other
    * building cannot lock on to it, fire at it or scratch it with a stray
-   * burst. The hit points are the balance among those who can: one veteran
+   * burst. The hit points are the balance among those who can: one elite
    * Carapace under its path is not enough and a row of them is, and the same goes
    * for a pair of SAM Sites under the line versus a cluster over the target
    * (nuke.test.ts pins all of it). They move with the SAM Site's damage —
@@ -3461,7 +3494,7 @@ const DEFS = {
       mult: { heavy: 1.1, structure: 0.6, ship: 1 },
       turret: true,
       recoil: 1.8,
-      muzzleOffset: 25.18,
+      muzzleOffset: 32.73,
       splash: 12,
       sound: "cannon"
     })],
@@ -3470,9 +3503,9 @@ const DEFS = {
     upgradeTime: 22,
     sprite: "u.cannonturret",
     turretSprite: "tur.cannon",
-    muzzleHeight: 3.48,
+    muzzleHeight: 6.13,
     // the gunhouse's race on the floor of its pit in the deck, measured against the footprint's centre (`ground`)
-    turretMounts: [{ x: 0, y: -7.77 }]
+    turretMounts: [{ x: 0, y: -4.43 }]
   },
   cannonturret2: {
     id: "cannonturret2",
@@ -3504,12 +3537,12 @@ const DEFS = {
       speed: 420,
       targets: ["ground", "ship"],
       mult: { heavy: 1.2, structure: 0.6, ship: 1.1 },
-      // the barrels' mouths on the model, 3 world px either side of the bore line
+      // the barrels' mouths on the model, 3.9 world px either side of the bore line
       turret: true,
       recoil: 2.2,
-      muzzleOffset: 29.6077,
+      muzzleOffset: 38.49,
       bores: 2,
-      boreSpacing: 6.0009,
+      boreSpacing: 7.8012,
       splash: 14,
       burst: 2,
       burstDelay: 0.2,
@@ -3517,9 +3550,9 @@ const DEFS = {
     })],
     sprite: "u.cannonturret2",
     turretSprite: "tur.cannon2",
-    muzzleHeight: 4.29,
+    muzzleHeight: 7.18,
     // the twin gunhouse's race on the floor of its pit in the deck, measured against the footprint's centre (`ground`)
-    turretMounts: [{ x: 0, y: -8.41 }]
+    turretMounts: [{ x: 0, y: -4.81 }]
   },
   /**
    * The Drake's weapon on a gun pad. It pours rather than fires — a glob of
@@ -3662,7 +3695,7 @@ const DEFS = {
    * The upgraded flak tower, and the one emplacement a nuclear warhead has to
    * answer to: `antiWarhead` lifts the rank gate that keeps every building
    * off one (`canEngageWarhead` in combat.ts), so a base that paid for its
-   * strategic air defence gets a vote on the strike without a veteran Carapace
+   * strategic air defence gets a vote on the strike without an elite Carapace
    * standing under the path. Its damage is what sets the price of that vote —
    * see nuke.test.ts for how many sites it takes.
    */
@@ -3724,7 +3757,7 @@ const DEFS = {
    * spent on incoming rockets and Viper missiles, one round per round shot
    * down, and on the Scorpion's ballistic missiles, four a missile
    * (`interceptRounds`), so one launcher's pair takes the whole magazine. A nuclear warhead is not its business at either tier — that is an
-   * aircraft, and anti-air (a veteran, or a SAM Site) shoots it down or
+   * aircraft, and anti-air (an elite, or a SAM Site) shoots it down or
    * nothing does.
    * The magazine holds a Tempest pod (6 rockets) with two to spare, and the
    * reload is what sets the duel against its ripple: both pods, twelve
@@ -4460,6 +4493,53 @@ function parseCustomMap(json, opts = {}) {
 function isRecord(v) {
   return !!v && typeof v === "object" && !Array.isArray(v);
 }
+const COMMUNITY_TAG_SPECS = [
+  // who fights whom
+  { id: "duel", group: "sides", doc: "two seats" },
+  { id: "teams", group: "sides", doc: "laid out for teams: the starts are gathered by side, allies next to each other" },
+  { id: "freeForAll", group: "sides", doc: "each start stands alone, at even distances round the map" },
+  { id: "uneven", group: "sides", doc: "the sides are unequal by design: one against many, or an attacker and a defender" },
+  // how it is fought
+  { id: "naval", group: "fighting", doc: "the sea is a front: about a third of the map is water, and warships from two starts can fight on it" },
+  { id: "amphibious", group: "fighting", doc: "the enemy is out of reach by land: no more than half the starts can drive to one another" },
+  { id: "chokepoints", group: "fighting", doc: "the ground between the sides narrows to a few bridges, passes or causeways" },
+  { id: "urban", group: "fighting", doc: "the fighting goes through city blocks, about a tenth of the land or more" },
+  // what kind of match it makes
+  { id: "large", group: "match", doc: "thirty thousand tiles or so and up" },
+  { id: "headStart", group: "match", doc: "a side opens with more than a headquarters and engineers: a built base, defences or an army" },
+  { id: "rich", group: "match", doc: "ore lies thick: ten deposits a seat or more, and at least fifteen to a thousand tiles of land" },
+  // where it is
+  { id: "realPlace", group: "setting", doc: "traced from a real place, not only named after one" },
+  { id: "snow", group: "setting", doc: "a third of the land or more is snow and ice" },
+  { id: "desert", group: "setting", doc: "arid country: a third of the land or more is sand, and it is not a beach" },
+  { id: "volcanic", group: "setting", doc: "lava shapes the ground" }
+];
+const COMMUNITY_TAGS = COMMUNITY_TAG_SPECS.map((s) => s.id);
+function readCommunityTags(raw) {
+  return Array.isArray(raw) ? COMMUNITY_TAGS.filter((tag) => raw.includes(tag)) : [];
+}
+const MAP_TAGS_FILE = "tags.json";
+function readMapTagsFile(json) {
+  const tags = /* @__PURE__ */ new Map();
+  let raw;
+  try {
+    raw = JSON.parse(json);
+  } catch {
+    return { tags, errors: ["not JSON"] };
+  }
+  if (!isRecord(raw)) return { tags, errors: ["not an object of slugs"] };
+  const errors = [];
+  for (const [slug, list] of Object.entries(raw)) {
+    if (!Array.isArray(list)) {
+      errors.push(`${slug}: not a list of tags`);
+      continue;
+    }
+    for (const tag of list) if (!COMMUNITY_TAGS.includes(tag)) errors.push(`${slug}: "${String(tag)}" is not a tag (${COMMUNITY_TAGS.join(", ")})`);
+    if (new Set(list).size !== list.length) errors.push(`${slug}: a tag is named twice`);
+    tags.set(slug, readCommunityTags(list));
+  }
+  return { tags, errors };
+}
 const MAP_REGISTRY_REPO = "steel-tide/maps";
 const MAP_REGISTRY_WEB = `https://github.com/${MAP_REGISTRY_REPO}`;
 const MAP_REGISTRY_URL = `https://raw.githubusercontent.com/${MAP_REGISTRY_REPO}/main/index.json`;
@@ -4552,6 +4632,7 @@ function thumbToMap(thumb, name) {
 }
 function indexEntryFor(data, slug, extra = {}) {
   const author = data.author || extra.author;
+  const tags = readCommunityTags(extra.tags);
   return {
     slug,
     name: data.name,
@@ -4563,6 +4644,7 @@ function indexEntryFor(data, slug, extra = {}) {
     spawns: data.spawns.length,
     deposits: data.deposits.length,
     decor: data.decor?.length ?? 0,
+    ...tags.length ? { tags } : {},
     ...extra.updated ? { updated: extra.updated } : {},
     ...extra.downloads !== void 0 ? { downloads: extra.downloads } : {},
     thumb: thumbOf(data)
@@ -4584,6 +4666,7 @@ function listingOf(m) {
   if (!Number.isInteger(m.w) || !Number.isInteger(m.h) || !Number.isInteger(m.spawns)) return null;
   if (m.w < MIN_MAP_SIDE || m.h < MIN_MAP_SIDE || m.w > MAX_MAP_SIDE || m.h > MAX_MAP_SIDE) return null;
   const translations = cleanTranslations(m.translations);
+  const tags = readCommunityTags(m.tags);
   return {
     slug: m.slug,
     name: cleanName(m.name),
@@ -4595,6 +4678,7 @@ function listingOf(m) {
     spawns: m.spawns,
     deposits: Number.isInteger(m.deposits) ? m.deposits : 0,
     decor: Number.isInteger(m.decor) ? m.decor : 0,
+    ...tags.length ? { tags } : {},
     ...typeof m.updated === "string" ? { updated: m.updated } : {},
     ...Number.isInteger(m.downloads) ? { downloads: m.downloads } : {}
   };
@@ -4683,6 +4767,8 @@ function checkMapFile(json, filename) {
   return { ok: true, data, slug };
 }
 export {
+  COMMUNITY_TAGS,
+  COMMUNITY_TAG_SPECS,
   CUSTOM_MAP_EXT,
   CUSTOM_MAP_FORMAT,
   CUSTOM_MAP_VERSION,
@@ -4694,6 +4780,7 @@ export {
   MAP_REGISTRY_REPO,
   MAP_REGISTRY_URL,
   MAP_REGISTRY_WEB,
+  MAP_TAGS_FILE,
   MAP_THUMB_DIR,
   MAX_DESCRIPTION_LENGTH,
   MAX_MAP_FILE_BYTES,
@@ -4723,6 +4810,7 @@ export {
   parseMapCatalog,
   parseMapIndex,
   parseMapThumb,
+  readMapTagsFile,
   slugify,
   thumbFileFor,
   thumbOf,
