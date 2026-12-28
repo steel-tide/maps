@@ -71,5 +71,6 @@
   "two-sides-remake": ["teams", "volcanic"],
   "v1-1": ["naval", "amphibious", "large", "realPlace"],
   "valley-pass-grasslands": ["chokepoints"],
+  "volga-heights": ["teams", "chokepoints"],
   "wrath-of-fire": ["teams", "chokepoints", "headStart", "rich"]
 }
