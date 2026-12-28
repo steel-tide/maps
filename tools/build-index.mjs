@@ -2,7 +2,7 @@
 /**
  * Write catalog.json — what the game's community maps list reads: one entry
  * per map under maps/ that passes the check, with its name, description,
- * size, seats, author, last change and download count, and the name of its
+ * size, seats, tags (tags.json), author, last change and download count, and the name of its
  * thumbnail — and thumbs/<slug>/<hash>.json, the thumbnail itself (the
  * terrain at up to 64 cells a side), named by its content's hash, so a page
  * of cards fetches its own thumbnails and no more, and a map is fetched only
@@ -24,7 +24,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { remapMapSlugs } from './map-renames.mjs';
 import {
-  checkMapFile, CUSTOM_MAP_EXT, indexEntryFor, MAP_REGISTRY_DIR, MAP_THUMB_DIR, mapSummaryFor, parseMapCatalog, parseMapIndex, thumbFileFor,
+  checkMapFile, CUSTOM_MAP_EXT, indexEntryFor, MAP_REGISTRY_DIR, MAP_TAGS_FILE, MAP_THUMB_DIR, mapSummaryFor, parseMapCatalog, parseMapIndex, readMapTagsFile, thumbFileFor,
 } from './steel-tide-map.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -52,6 +52,10 @@ else if (existsSync(join(root, 'catalog.json')) || existsSync(join(root, 'index.
 }
 counts = remapMapSlugs(counts);
 
+// the tags a review gave each map; what cannot be read is left out, and tools/check.mjs says so
+const { tags, errors: tagErrors } = readMapTagsFile(readFileSync(join(root, MAP_TAGS_FILE), 'utf8'));
+for (const error of tagErrors) console.warn(`${MAP_TAGS_FILE}: ${error}`);
+
 const maps = [];
 for (const file of readdirSync(mapsDir).filter((f) => f.endsWith(CUSTOM_MAP_EXT)).sort()) {
   const path = `${MAP_REGISTRY_DIR}/${file}`;
@@ -63,7 +67,7 @@ for (const file of readdirSync(mapsDir).filter((f) => f.endsWith(CUSTOM_MAP_EXT)
   // whoever first committed it, and when it last changed
   const author = git('log', '--diff-filter=A', '--format=%an', '--', path).split('\n').filter(Boolean).pop() || undefined;
   const updated = git('log', '-1', '--format=%cI', '--', path) || undefined;
-  maps.push(indexEntryFor(result.data, result.slug, { author, updated, downloads: counts[result.slug] ?? 0 }));
+  maps.push(indexEntryFor(result.data, result.slug, { author, tags: tags.get(result.slug), updated, downloads: counts[result.slug] ?? 0 }));
 }
 
 const generated = new Date().toISOString();
