@@ -57,6 +57,7 @@
   "straight-line": ["naval", "chokepoints", "rich", "snow"],
   "strongman": ["uneven", "naval"],
   "swamp": ["duel"],
+  "taiga": ["teams", "large"],
   "the-hosts-secret-weapon": ["uneven", "urban", "headStart"],
   "the-roman-civil-war-of-396-ad": ["teams", "naval", "large", "realPlace", "desert"],
   "tidewater": ["freeForAll", "naval"],
