@@ -16,6 +16,7 @@
   "cloud-veil": ["large", "snow"],
   "coastal-city": ["teams", "urban"],
   "crater-battle": ["teams", "volcanic"],
+  "crimea": [],
   "crossing-large": ["teams", "chokepoints", "large"],
   "crossroads": ["freeForAll", "headStart"],
   "divided-seas": ["teams", "naval", "amphibious", "rich"],
