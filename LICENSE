@@ -20,6 +20,32 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-This licence covers the tooling in this repository. Each mod under `mods/` is
-published under the licence its own `mod.json` names (CC-BY-4.0 unless it says
-otherwise) and belongs to its author.
+The MIT licence above covers the tooling in this repository: tools/, the
+package scripts and the CI workflows. It does not cover the maps.
+
+Maps
+----
+
+Each map under maps/, and its thumbnail under thumbs/, belongs to its author,
+the name in the map's own `author` field (or in the pull request that added
+it), and is published under the Creative Commons Attribution 4.0
+International licence (CC BY 4.0):
+
+  https://creativecommons.org/licenses/by/4.0/legalcode
+
+You may share and adapt a map for any purpose, if you give credit to its
+author, link to the licence and say whether you changed it. Thumbnails are
+generated from the maps and carry the same terms.
+
+By submitting a map, through the game's Publish dialog or a pull request, you
+confirm that it is your own work, or that you have the right to publish it,
+and that you share it under CC BY 4.0. You also allow Steel Tide to host,
+mirror, check, list and describe it in the game and on steelti.de, to make
+thumbnails of it, and to remove it.
+
+If you are the author of a map here and do not want it published under these
+terms, or a map here copies your work without permission, write to
+hi@steelti.de and it will be taken down.
+
+"Steel Tide" and its logo are not licensed by any of the above. Steel Tide is
+not affiliated with the makers of any other game.
