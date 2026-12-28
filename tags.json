@@ -47,6 +47,7 @@
   "new-canyon-2v2": ["teams"],
   "peasant-uprising": ["uneven", "headStart"],
   "quzhou": ["duel"],
+  "resource-island": ["teams", "chokepoints", "snow"],
   "roman-arena": ["freeForAll", "large"],
   "sea-and-sky-grasslands": ["freeForAll", "naval", "amphibious", "headStart", "rich"],
   "sea-and-sky-sands": ["freeForAll", "naval", "amphibious", "headStart", "rich"],
