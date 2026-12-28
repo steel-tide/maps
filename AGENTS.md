@@ -3,7 +3,7 @@
 The public registry of maps for Steel Tide, the browser RTS. One map is one
 `maps/<slug>.steel-tide-map` file, produced by the game's Map Editor; the
 registry holds the files, checks them and indexes them. Nothing here is
-written by hand except this text.
+written by hand except this text and `tags.json`.
 
 ## Working here
 
@@ -11,6 +11,9 @@ written by hand except this text.
   all of them: the game's parser, plus a name of its own, a description, at
   least two spawn points, a slug for a filename, under 512 KB, and no other
   map with the same name.
+- `tags.json` holds each map's tags by its slug. They are given in review,
+  never by the author: README.md, *Tags*, says what each means. A map file
+  that says any is not read for them.
 - `node tools/build-index.mjs` rebuilds `catalog.json` (what the game
   lists), `thumbs/<slug>/<hash>.json` (each map's thumbnail, fetched per
   card) and `index.json` (everything in one file, for released games). Git
@@ -32,3 +35,5 @@ written by hand except this text.
    digits and single hyphens.
 3. `node tools/check.mjs maps/<slug>.steel-tide-map`.
 4. Open a pull request. Updating a map is replacing the file.
+5. The reviewer adds the map's line to `tags.json` on that branch, an empty
+   list when no tag fits, and merges.
