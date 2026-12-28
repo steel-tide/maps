@@ -55,6 +55,7 @@
   "sea-and-sky-grasslands": ["freeForAll", "naval", "amphibious", "headStart", "rich"],
   "sea-and-sky-sands": ["freeForAll", "naval", "amphibious", "headStart", "rich"],
   "second-american-civil-war": ["naval", "large", "realPlace"],
+  "sky-island-war": ["freeForAll", "chokepoints"],
   "snowfield-bridges": ["teams", "chokepoints", "snow"],
   "snowflake": ["freeForAll", "naval", "chokepoints", "large", "snow"],
   "stalingrad": ["duel", "uneven", "chokepoints", "urban", "headStart"],
