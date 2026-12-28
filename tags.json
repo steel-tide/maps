@@ -43,6 +43,7 @@
   "lakeside-ring": ["freeForAll", "volcanic"],
   "middle-east": ["teams", "naval", "large", "realPlace", "desert"],
   "naval-battle": ["duel", "naval", "amphibious", "headStart"],
+  "naval-training": ["freeForAll", "naval", "amphibious", "rich"],
   "new-canyon-2v2": ["teams"],
   "peasant-uprising": ["uneven", "headStart"],
   "quzhou": ["duel"],
