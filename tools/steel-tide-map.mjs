@@ -78,7 +78,7 @@ const ARMOR_MATRIX = {
   // unguided rocket pods: vehicles of any weight, poor against bunkers
   rocket: { light: 1.4, medium: 1.4, heavy: 0.9, structure: 0.7, ship: 0.9 },
   // naval guns: general-purpose bombardment of shore and ship. Dual-purpose
-  // mounts (the destroyer's) also fire on aircraft at a little over half;
+  // mounts also fire on aircraft at a little over half;
   // the Aegis's deck gun fires on ships alone, with SAMs for the sky.
   navgun: { light: 1, medium: 1, heavy: 0.75, structure: 0.75, ship: 1, air: 0.6 },
   ashm: { ship: 1.6 },
@@ -87,6 +87,9 @@ const ARMOR_MATRIX = {
 };
 const w = (def) => ({ ...def, mult: { ...ARMOR_MATRIX[def.cls], ...def.mult } });
 const BROADSIDE = 150 * Math.PI / 180;
+const DECK_FORE = { rest: 65 * Math.PI / 180, arc: 75 * Math.PI / 180 };
+const DECK_AFT = { rest: Math.PI / 2, arc: 100 * Math.PI / 180 };
+const DECK_SKY = { rest: Math.PI / 2, arc: 120 * Math.PI / 180 };
 const MG = w({
   id: "mg",
   cls: "mg",
@@ -114,6 +117,7 @@ const ROOF_MG = w({
   sound: "mg"
 });
 const HQ_WATCH_LIGHT = { x: -34, y: -82, near: 105, far: 225, radius: 64 };
+const OFFSHORE_HQ_WATCH_LIGHT = { ...HQ_WATCH_LIGHT, x: -33, y: -80 };
 const DEFS = {
   // ================================================================= LAND
   //
@@ -144,7 +148,7 @@ const DEFS = {
     radius: 8,
     weapons: [],
     body: { r: 8, len: 12 },
-    builds: ["extractor", "platform", "power", "factory", "factory3", "navyard", "navyard3", "airbase", "airbase3", "mgturret", "cannonturret", "aaturret", "flameturret", "interceptor", "repairtower", "sandbag", "landmine", "warlab", "radar", "veil", "reactor", "nukesilo", "hq"],
+    builds: ["extractor", "platform", "power", "factory", "factory3", "navyard", "navyard3", "airbase", "airbase3", "mgturret", "cannonturret", "aaturret", "flameturret", "interceptor", "repairtower", "sandbag", "landmine", "warlab", "radar", "veil", "reactor", "nukesilo", "hq", "offshorehq"],
     buildRate: 30,
     trail: "tread",
     sprite: "u.engineer"
@@ -277,8 +281,11 @@ const DEFS = {
     hp: 1900,
     armor: "heavy",
     directionalArmor: { front: 0.8, side: 1, rear: 1.2 },
+    // on the spot its weight shows: an about-turn takes over two and a half
+    // seconds, and the turret (`turretTurnRate`) is round long before the hull
     speed: 42,
     turnRate: 2.6,
+    pivotTurn: 1.2,
     vision: 7,
     radius: 12,
     requires: ["radar"],
@@ -1349,9 +1356,8 @@ const DEFS = {
    * their own hull left. A Sovereign sailing alone still has no answer to
    * them; its escort is what has one.
    *
-   * Damage Control (Anvil's Damage Control Parties) since 2026-11-14, in
-   * the retired Orca's place: a pack that wins a missile exchange can mend
-   * its hulls for the next one.
+   * Damage Control (Anvil's Damage Control Parties) since 2026-11-14:
+   * a pack that wins a missile exchange can mend its hulls for the next one.
    *
    * Fires on a plain move order since 2026-12-19, as the Gunboat does.
    */
@@ -1392,7 +1398,7 @@ const DEFS = {
     sprite: "u.mboat"
   },
   /**
-   * The fleet's escort. It sees as far as the Orca, a little past its own
+   * The fleet's escort. It sees a little past its own
    * missiles; the lookout's 16 tiles it carried from 2026-10-25 went to the
    * Sirius (`intelship`) on 2026-11-19, a hull built to see and nothing
    * else. Its deck gun reaches past a tank's and a gun turret's, at ships
@@ -1445,8 +1451,9 @@ const DEFS = {
     body: { r: 23.1, len: 74.25 },
     weapons: [
       w({
-        // The deck gun works ships and the shore; the forward VLS answers the
-        // sky. Its shells fly flat but are artillery to a Bulwark
+        // The deck gun works ships alone, nothing on land and no building
+        // (since 2026-12-25; the shore too before); the forward VLS answers
+        // the sky. Its shells fly flat but are artillery to a Bulwark
         // (`artillery`, since 2026-11-18), which shoots them down
         id: "navgun",
         cls: "navgun",
@@ -1455,7 +1462,7 @@ const DEFS = {
         range: 8,
         projectile: "shell",
         speed: 420,
-        targets: ["ground", "ship"],
+        targets: ["ship"],
         artillery: true,
         turret: true,
         muzzleOffset: 14.59541,
@@ -1504,69 +1511,6 @@ const DEFS = {
     turretSprite: "tur.frigate",
     // Measured forward ring: 422 / 2016 down the 42 px hull sheet.
     turretMounts: [{ x: 0, y: -12.2 }]
-  },
-  // Retained for existing saves and authored scenarios; absent from yard menus.
-  // Steel Labs supplies the buildable copy under its own ironworks-orca ID.
-  destroyer: {
-    id: "destroyer",
-    kind: "unit",
-    aliases: ["orca", "dd"],
-    domain: "ship",
-    tier: 2,
-    ability: "damageControl",
-    cost: 700,
-    buildTime: 34,
-    pop: 3,
-    power: -3,
-    hp: 1300,
-    armor: "ship",
-    speed: 60,
-    turnRate: 2.4,
-    vision: 10,
-    sonar: 9,
-    radius: 15,
-    // at the ship's display scale: a beam of 48 world px, two tiles of water abeam
-    body: { r: 24, len: 63 },
-    weapons: [
-      w({
-        // dual-purpose, like every naval gun (`ARMOR_MATRIX.navgun`)
-        // 7 tiles, past the headquarters' gun (2026-09-27): the level-two
-        // fleet's answer to a coast, so a navy threatens a shore before the
-        // Sovereign. At 7.5 it outranged a howitzer battery three tiles inland
-        id: "navgun",
-        cls: "navgun",
-        dmg: 70,
-        reload: 1.8,
-        range: 7,
-        projectile: "shell",
-        speed: 420,
-        targets: ["ground", "ship", "air"],
-        mult: { medium: 1.1, heavy: 0.8, structure: 0.8 },
-        turret: true,
-        muzzleOffset: 26.6015625,
-        splash: 12,
-        sound: "cannon"
-      }),
-      w({
-        // anti-submarine torpedoes: out-range the sub's own, bite hardest below
-        id: "torpedo",
-        cls: "torpedo",
-        dmg: 160,
-        reload: 3.2,
-        range: 7,
-        projectile: "torpedo",
-        speed: 150,
-        targets: ["ship", "sub"],
-        mult: { ship: 1, sub: 1.9 },
-        homing: true,
-        sound: "torpedo"
-      })
-    ],
-    trail: "wake",
-    sprite: "u.destroyer",
-    turretSprite: "tur.destroyer",
-    // Measured gun ring: 620 / 1920 down the 48 px hull sheet.
-    turretMounts: [{ x: 0, y: -8.5 }]
   },
   /**
    * The Barracuda hunts ships and nothing else. It carried a warhead of its
@@ -1631,7 +1575,15 @@ const DEFS = {
    * (`hasAirMount` in combat.ts), so they fire while the main guns are on
    * the shore and never pull the turrets round; 6.5 tiles, past a
    * helicopter's missiles. They reach only what flies low (`lowOnly`): a jet
-   * or a bomber is the Aegis's riding with it.
+   * or a bomber is the Aegis's riding with it. They are the two quadruple
+   * 40 mm mounts beside the bridge (`deckGuns`), whichever bears.
+   *
+   * The deck guns are what it has for a boat inside the blind zone: four twin
+   * mounts, two on a beam (`deckGuns`), at ships alone, on a target of their
+   * own and under way as well. They fire at a machine gun's pace, light
+   * rounds that a Bulwark does not take, and are a weaker gun than the Aegis's:
+   * 21 damage a second to its 27, 6.5 tiles to its 8, so they reach just past
+   * the blind zone and a pack of boats still needs the escort.
    */
   btlship: {
     id: "btlship",
@@ -1646,9 +1598,11 @@ const DEFS = {
     power: -5,
     hp: 2500,
     armor: "ship",
+    // sight from the masthead: it stops where it first sees a turret, and by
+    // then the end of its keel is three tiles nearer than its centre (`game/longHull.ts`)
     speed: 78,
     turnRate: 1.6,
-    vision: 10,
+    vision: 12,
     radius: 20,
     requires: ["radar"],
     // the hull is drawn at its own display scale (core/metrics.ts), and the
@@ -1684,18 +1638,60 @@ const DEFS = {
       spread: 40,
       sound: "arty"
     }), w({
+      // The mount's master (art/models/u.btlship.py): the muzzles 1.1724 art px
+      // from the ring and 0.1465 apart, at scale 3.8.
+      // The reach takes in a helicopter standing off the bow.
       id: "secondaries",
       cls: "aa",
       dmg: 22,
       reload: 0.5,
-      range: 6.5,
+      range: 8,
       projectile: "flak",
       speed: 460,
       targets: ["air"],
       lowOnly: true,
       turret: true,
+      muzzleOffset: 4.455,
+      bores: 4,
+      boreSpacing: 0.5569,
       sound: "flak"
+    }), w({
+      // The mount's master (art/models/u.btlship.py): the muzzles 2.125 art px
+      // from the ring and 0.44 apart, at scale 3.8. A naval gun by class for all
+      // its rate: an autocannon would reach the helicopters too (`smallArms`).
+      id: "navgun",
+      cls: "navgun",
+      dmg: 9,
+      reload: 0.4,
+      range: 6.5,
+      projectile: "bullet",
+      speed: 520,
+      targets: ["ship"],
+      turret: true,
+      muzzleOffset: 8.0746,
+      bores: 2,
+      boreSpacing: 1.6706,
+      sound: "autocannon"
     })],
+    // Rings at x=±69, y=434 and x=±101, y=1464, and the anti-aircraft guns' at
+    // x=±92, y=1214, off the centre line of the 542 × 2400 hull master, 38.71 px an art px.
+    deckGuns: [{
+      weapon: "navgun",
+      sprite: "tur.btlship-deck",
+      at: [
+        { x: -1.7825, y: -19.7883, rest: -DECK_FORE.rest, arc: DECK_FORE.arc },
+        { x: 1.7825, y: -19.7883, ...DECK_FORE },
+        { x: -2.6092, y: 6.82, rest: -DECK_AFT.rest, arc: DECK_AFT.arc },
+        { x: 2.6092, y: 6.82, ...DECK_AFT }
+      ]
+    }, {
+      weapon: "secondaries",
+      sprite: "tur.btlship-aa",
+      at: [
+        { x: -2.3767, y: 0.3617, rest: -DECK_SKY.rest, arc: DECK_SKY.arc },
+        { x: 2.3767, y: 0.3617, ...DECK_SKY }
+      ]
+    }],
     trail: "wake",
     sprite: "u.btlship",
     turretSprite: "tur.btlship",
@@ -1721,7 +1717,7 @@ const DEFS = {
     buildTime: 85,
     pop: 6,
     power: -6,
-    hp: 2600,
+    hp: 3e3,
     armor: "ship",
     speed: 78,
     turnRate: 1.3,
@@ -1753,7 +1749,7 @@ const DEFS = {
       cls: "aa",
       dmg: 40,
       reload: 1.5,
-      range: 6.5,
+      range: 8,
       projectile: "missile",
       speed: 460,
       targets: ["air"],
@@ -1829,7 +1825,7 @@ const DEFS = {
     radius: 9,
     weapons: [],
     body: { r: 6, len: 18 },
-    builds: ["extractor", "platform", "power", "factory", "factory3", "navyard", "navyard3", "airbase", "airbase3", "mgturret", "cannonturret", "aaturret", "flameturret", "interceptor", "repairtower", "sandbag", "landmine", "watermine", "warlab", "radar", "veil", "reactor", "nukesilo", "hq"],
+    builds: ["extractor", "platform", "power", "factory", "factory3", "navyard", "navyard3", "airbase", "airbase3", "mgturret", "cannonturret", "aaturret", "flameturret", "interceptor", "repairtower", "sandbag", "landmine", "watermine", "warlab", "radar", "veil", "reactor", "nukesilo", "hq", "offshorehq"],
     buildRate: 30,
     reach: 64,
     trail: "wake",
@@ -2448,7 +2444,7 @@ const DEFS = {
     power: -2,
     hp: 340,
     armor: "air",
-    // the longest sonar in the game — a tile past the Orca's, so it is the
+    // the longest sonar in the game — a tile past the Aegis's, so it is the
     // one thing that hears a submarine before the submarine's escort hears it
     speed: 92,
     turnRate: 3.2,
@@ -2810,6 +2806,45 @@ const DEFS = {
     muzzleHeight: 20.16,
     turretMounts: [{ x: 31.6, y: -26.9 }],
     watchLight: HQ_WATCH_LIGHT
+  },
+  /**
+   * The headquarters on its own legs in the sea (`offshore`): the level-one
+   * building figure for figure (`server/offshore-hq.test.ts` holds the two
+   * together) with no launcher on it and no second level, turning out the
+   * engineer boat where the other turns out the engineer. It is a
+   * headquarters by every rule one answers to: its ring is ground its side
+   * builds on, it pays for production slots, it counts toward the next
+   * one's price and it keeps its side in the match. With no gun and no
+   * turret to stand beside it on the water, the ships round it are its
+   * defence. It stands on open water only, never on the ice a rig is laid
+   * on: what it makes has to float off (`placementTileError`).
+   */
+  offshorehq: {
+    id: "offshorehq",
+    kind: "building",
+    domain: "none",
+    tier: 1,
+    isHQ: true,
+    offshore: true,
+    cost: 2500,
+    buildTime: 60,
+    pop: 0,
+    hp: 5e3,
+    armor: "structure",
+    speed: 0,
+    turnRate: 0,
+    vision: 10,
+    radius: 60,
+    fw: 4,
+    fh: 3,
+    weapons: [],
+    produces: ["engboat"],
+    power: 10,
+    metalRate: 0.5,
+    detect: 8,
+    sprite: "u.offshorehq",
+    sound: "bld-hq",
+    watchLight: OFFSHORE_HQ_WATCH_LIGHT
   },
   /**
    * The mining line is 1.4 / 3.4 / 8 metal a second for 120, then 190 and
@@ -3388,7 +3423,7 @@ const DEFS = {
     muzzleHeight: 11.71,
     sound: "bld-cannonturret",
     // the station's ring on its mount's pedestal, measured against the footprint's centre (`ground`)
-    turretMounts: [{ x: 0, y: -5.81 }]
+    turretMounts: [{ x: 0, y: -6.3 }]
   },
   /**
    * The Gatling Turret: a rotary gun, and firing like one. Its barrels spin
@@ -3459,7 +3494,7 @@ const DEFS = {
     muzzleHeight: 12.29,
     sound: "bld-cannonturret",
     // the station's ring on its mount's pedestal, measured against the footprint's centre (`ground`)
-    turretMounts: [{ x: 0, y: -5.81 }]
+    turretMounts: [{ x: 0, y: -6.65 }]
   },
   cannonturret: {
     id: "cannonturret",
@@ -3505,7 +3540,7 @@ const DEFS = {
     turretSprite: "tur.cannon",
     muzzleHeight: 6.13,
     // the gunhouse's race on the floor of its pit in the deck, measured against the footprint's centre (`ground`)
-    turretMounts: [{ x: 0, y: -4.43 }]
+    turretMounts: [{ x: 0, y: -3.7 }]
   },
   cannonturret2: {
     id: "cannonturret2",
@@ -3552,7 +3587,7 @@ const DEFS = {
     turretSprite: "tur.cannon2",
     muzzleHeight: 7.18,
     // the twin gunhouse's race on the floor of its pit in the deck, measured against the footprint's centre (`ground`)
-    turretMounts: [{ x: 0, y: -4.81 }]
+    turretMounts: [{ x: 0, y: -4.61 }]
   },
   /**
    * The Drake's weapon on a gun pad. It pours rather than fires — a glob of
@@ -3623,11 +3658,77 @@ const DEFS = {
       coolTime: 2,
       sound: "flame"
     })],
+    upgradesTo: "flameturret2",
+    upgradeCost: 400,
+    upgradeTime: 24,
     sprite: "u.flameturret",
     turretSprite: "tur.flameturret",
     muzzleHeight: 4.57,
     sound: "bld-cannonturret",
-    turretMounts: [{ x: 0, y: -2.5 }]
+    turretMounts: [{ x: 0, y: -2.89 }]
+  },
+  /**
+   * The Flame Thrower's second level: an M67 flame tank's turret on a concrete
+   * emplacement, with a jet that carries. What stands just off level one is
+   * what this is for: 6.2 tiles is past the Mammoth's gun, and the fuel does
+   * 0.85 of its damage to heavy plate where level one's does half, so the
+   * tank that shelled the first from beyond its reach is burned here. The
+   * reach stops short of the Viper on purpose: it settles 6.5 tiles off to
+   * fire, and it and the guns that lob are what takes this apart
+   * (defense-balance.test.ts: one holds sixteen Wolves, four Bisons or a
+   * Mammoth, and falls to a lone Viper).
+   *
+   * The globs fly faster than level one's in the measure they fly further, so
+   * a pour lands as soon, and the arc it sweeps is narrower in the same
+   * measure, so the curtain at full reach is as wide. The fire it leaves, the
+   * heat gauge and the pad's own fireproofing are level one's.
+   */
+  flameturret2: {
+    id: "flameturret2",
+    kind: "building",
+    domain: "none",
+    tier: 2,
+    upgradeOnly: true,
+    cost: 850,
+    buildTime: 46,
+    pop: 0,
+    hp: 1500,
+    armor: "structure",
+    speed: 0,
+    turnRate: 0,
+    vision: 8,
+    radius: 14,
+    fw: 1,
+    fh: 1,
+    power: -6,
+    burnMult: 0,
+    weapons: [w({
+      id: "flamecannon",
+      cls: "he",
+      dmg: 12,
+      reload: 1 / 30,
+      range: 6.2,
+      projectile: "flame",
+      speed: 347,
+      targets: ["ground", "ship"],
+      mult: { light: 1.5, medium: 1.1, heavy: 0.85, ship: 0.5, structure: 0.5 },
+      // the mouth of the tube on the model
+      turret: true,
+      muzzleOffset: 32.81,
+      splash: 38,
+      fan: 0.194,
+      burn: 14,
+      burnLife: 8,
+      heatLimit: 1.5,
+      coolTime: 2,
+      sound: "flame"
+    })],
+    sprite: "u.flameturret2",
+    turretSprite: "tur.flameturret2",
+    muzzleHeight: 5.97,
+    sound: "bld-cannonturret",
+    // the turret's race on the floor of its pit in the deck, measured against the footprint's centre (`ground`)
+    turretMounts: [{ x: 0, y: -5.13 }]
   },
   /**
    * The AA Turret: a quad autocannon, and firing like one. `tur.aa` is a
@@ -3675,10 +3776,10 @@ const DEFS = {
       sound: "flak",
       // the bores' mouths on the model, outer pair 9.3 and inner 7.1 world px out
       muzzlePoints: [
-        { forward: 10.22, lateral: -9.31 },
-        { forward: 10.22, lateral: 9.31 },
-        { forward: 10.22, lateral: -7.13 },
-        { forward: 10.22, lateral: 7.13 }
+        { forward: 13.65, lateral: -9.31 },
+        { forward: 13.65, lateral: 9.31 },
+        { forward: 13.65, lateral: -7.13 },
+        { forward: 13.65, lateral: 7.13 }
       ]
     })],
     upgradesTo: "samsite",
@@ -3686,10 +3787,10 @@ const DEFS = {
     upgradeTime: 20,
     sprite: "u.aaturret",
     turretSprite: "tur.aa",
-    muzzleHeight: 20.35,
+    muzzleHeight: 17.21,
     sound: "bld-cannonturret",
-    // the ring on the tower's deck, 10.25 world px up (aaturret_parts.mount_y)
-    turretMounts: [{ x: 0, y: -7.25 }]
+    // the ring on the tower's deck, 10.25 world px up, measured against the footprint's centre (aaturret_parts.mount_y)
+    turretMounts: [{ x: 0, y: -7.62 }]
   },
   /**
    * The upgraded flak tower, and the one emplacement a nuclear warhead has to
@@ -3737,20 +3838,20 @@ const DEFS = {
       turret: true,
       homing: true,
       sound: "missile",
-      // the noses' tips on the model, two missiles a side raised 45°: outer
+      // the noses' tips on the model, two missiles a side raised 35°: outer
       // pair 9.8 and inner 6.3 world px out, in turn as the AA Turret's bores
       muzzlePoints: [
-        { forward: 12.2, lateral: -9.77 },
-        { forward: 12.2, lateral: 9.77 },
-        { forward: 12.2, lateral: -6.32 },
-        { forward: 12.2, lateral: 6.32 }
+        { forward: 14.13, lateral: -9.77 },
+        { forward: 14.13, lateral: 9.77 },
+        { forward: 14.13, lateral: -6.32 },
+        { forward: 14.13, lateral: 6.32 }
       ]
     })],
     sprite: "u.samsite",
     turretSprite: "tur.samsite",
-    muzzleHeight: 18.18,
+    muzzleHeight: 15.87,
     sound: "bld-cannonturret",
-    turretMounts: [{ x: 0, y: -7.25 }]
+    turretMounts: [{ x: 0, y: -7 }]
   },
   /**
    * Point defence. It cannot shoot at anything on the ground: its rounds are
@@ -3791,15 +3892,15 @@ const DEFS = {
     interceptRange: 7,
     interceptMag: 8,
     interceptReload: 0.75,
-    interceptMuzzleOffset: 14.08,
+    interceptMuzzleOffset: 15.02,
     upgradesTo: "interceptor2",
     upgradeCost: 650,
     upgradeTime: 36,
     sprite: "u.interceptor",
     turretSprite: "tur.interceptor",
-    muzzleHeight: 16.15,
+    muzzleHeight: 17.23,
     sound: "bld-cannonturret",
-    turretMounts: [{ x: 0, y: -2.5 }]
+    turretMounts: [{ x: 0, y: -0.91 }]
   },
   interceptor2: {
     id: "interceptor2",
@@ -3823,12 +3924,12 @@ const DEFS = {
     interceptRange: 9,
     interceptMag: 12,
     interceptReload: 0.75,
-    interceptMuzzleOffset: 13.42,
+    interceptMuzzleOffset: 14.31,
     sprite: "u.interceptor2",
     turretSprite: "tur.interceptor2",
-    muzzleHeight: 15.57,
+    muzzleHeight: 16.6,
     sound: "bld-cannonturret",
-    turretMounts: [{ x: 0, y: -2.5 }]
+    turretMounts: [{ x: 0, y: -0.91 }]
   },
   /**
    * The barrier (id `sandbag`): a tile of wall, wire-mesh baskets filled with
@@ -3894,7 +3995,7 @@ const DEFS = {
       speed: 0,
       splash: 1.5 * 32,
       targets: ["ground"],
-      mult: { light: 1.2, medium: 1, heavy: 0.25, structure: 0.1, ship: 0 }
+      mult: { light: 1.2, medium: 1, heavy: 1, structure: 0.1, ship: 0 }
     })],
     sprite: "u.landmine"
   },
@@ -4044,9 +4145,37 @@ const DEFS = {
     power: -20,
     requires: ["radar"],
     jamRange: 10,
-    sprite: "u.veil",
-    turretSprite: "tur.veil",
-    turretSpins: true
+    upgradesTo: "veil2",
+    upgradeCost: 300,
+    upgradeTime: 15,
+    sprite: "u.veil"
+  },
+  // the same station with a second transmitter: it fills the enemy's radar
+  // with an army that is not there (`game/phantoms.ts`)
+  veil2: {
+    id: "veil2",
+    kind: "building",
+    domain: "none",
+    tier: 3,
+    upgradeOnly: true,
+    cost: 900,
+    buildTime: 50,
+    pop: 0,
+    hp: 900,
+    armor: "structure",
+    speed: 0,
+    turnRate: 0,
+    vision: 6,
+    radius: 30,
+    fw: 2,
+    fh: 2,
+    weapons: [],
+    power: -20,
+    jamRange: 10,
+    phantoms: { share: 0.6, range: 60 },
+    signature: "veil",
+    sound: "bld-veil",
+    sprite: "u.veil2"
   },
   /**
    * The reactor breeds the cores a warhead is built round: with a radar it is
