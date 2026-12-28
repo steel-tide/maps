@@ -28,6 +28,7 @@
   "florida": ["naval", "large", "realPlace"],
   "forgotten-front": ["teams", "large"],
   "four-corners": ["freeForAll"],
+  "four-lands-at-war": ["freeForAll", "chokepoints"],
   "frostbite-basin": ["freeForAll", "snow"],
   "gangland": ["teams", "chokepoints", "urban"],
   "gangland-streets": ["urban", "large"],
