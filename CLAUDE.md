@@ -1,5 +1,5 @@
 # steel-tide-maps
 
-The brief for working in this repository is `AGENTS.md`; read it first.
+The brief for working in this repository is `AGENTS.md`, imported below.
 
 @AGENTS.md

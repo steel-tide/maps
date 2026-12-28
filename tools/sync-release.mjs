@@ -22,6 +22,7 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'n
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { remapMapSlugs, renameMapAssets } from './map-renames.mjs';
 import { CUSTOM_MAP_EXT, MAP_REGISTRY_DIR, MAP_REGISTRY_RELEASE, MAP_REGISTRY_REPO } from './steel-tide-map.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -31,6 +32,7 @@ const args = process.argv.slice(2);
 const outFile = args.includes('--out') ? resolve(args[args.indexOf('--out') + 1]) : join(root, '.counts.json');
 const COUNTS = 'counts.json';
 const INDEX = 'index.json';
+const CATALOG = 'catalog.json';
 
 function gh(...argv) {
   return execFileSync('gh', argv, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
@@ -66,6 +68,11 @@ const remove = (name) => gh('release', 'delete-asset', MAP_REGISTRY_RELEASE, nam
 
 const counts = {};
 const files = readdirSync(mapsDir).filter((f) => f.endsWith(CUSTOM_MAP_EXT)).sort();
+renameMapAssets(assets, files, CUSTOM_MAP_EXT, (id, name) => {
+  console.log(`renaming release asset to ${name}`);
+  gh('api', '--method', 'PATCH', `repos/${MAP_REGISTRY_REPO}/releases/assets/${id}`, '-f', `name=${name}`);
+});
+carried = { carried: remapMapSlugs(carried.carried), sha: remapMapSlugs(carried.sha) };
 for (const file of files) {
   const slug = file.slice(0, -CUSTOM_MAP_EXT.length);
   const path = join(mapsDir, file);
@@ -92,7 +99,7 @@ for (const file of files) {
 }
 // whatever is still on the release and not in maps/ is gone from the registry
 for (const name of assets.keys()) {
-  if (name === COUNTS || name === INDEX) continue;
+  if (name === COUNTS || name === INDEX || name === CATALOG) continue;
   console.log(`removing ${name}`);
   remove(name);
 }
