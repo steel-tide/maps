@@ -14,6 +14,7 @@
   "china": ["naval", "large", "realPlace"],
   "city-centre": ["urban"],
   "cloud-veil": ["large", "snow"],
+  "coastal-city": ["teams", "urban"],
   "crater-battle": ["teams", "volcanic"],
   "crossing-large": ["teams", "chokepoints", "large"],
   "crossroads": ["freeForAll", "headStart"],
