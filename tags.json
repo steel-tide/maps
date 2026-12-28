@@ -49,6 +49,7 @@
   "quzhou": ["duel"],
   "resource-island": ["teams", "chokepoints", "snow"],
   "roman-arena": ["freeForAll", "large"],
+  "sea-and-air-battle": ["duel", "amphibious"],
   "sea-and-sky-grasslands": ["freeForAll", "naval", "amphibious", "headStart", "rich"],
   "sea-and-sky-sands": ["freeForAll", "naval", "amphibious", "headStart", "rich"],
   "second-american-civil-war": ["naval", "large", "realPlace"],
