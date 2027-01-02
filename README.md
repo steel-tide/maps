@@ -16,7 +16,7 @@ multiplayer setup screens.
   request here. Or fork, add `maps/<slug>.steel-tide-map`, run the check,
   open a pull request yourself.
 - **Change or take down your own:** the game's *Editor → Published* lists the maps
-  sent from your account. An update or a take-down there is a commit to `main`.
+  sent from your account. An update there opens a pull request here; a take-down is a commit to `main`.
 
 ## Adding a map
 

@@ -23,14 +23,14 @@ jobs:
 
   index:
     # the release and the catalogue are rebuilt from what is on main and published on the mirror,
-    # never committed: nothing but a map or its tags changes the repository. Whatever the check says: an author's update reaches main unread, and one that does not pass is
+    # never committed: nothing but a map or its tags changes the repository. Whatever the check says: a map that does not pass is
     # left out of the index by the build, not everybody's map with it
     if: ${{ !cancelled() && github.event_name != 'pull_request' }}
     needs: check
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    # one at a time: an author's update is a commit of its own, and two may come close together
+    # one at a time: two maps may be merged or taken down close together
     concurrency:
       group: registry-index
       cancel-in-progress: false
